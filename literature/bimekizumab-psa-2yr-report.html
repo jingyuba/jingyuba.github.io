@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bimekizumab in PsA — 2-Year Phase 3 Report | Mease et al. 2024</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#1F2937',
+            body: '#374151',
+            muted: '#6B7280',
+            line: '#E5E7EB',
+            paper: '#FAFAFA',
+            accent: '#4338CA',
+            accent2: '#6366F1',
+            soft: '#EEF2FF'
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Helvetica', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { background: #FAFAFA; color: #374151; }
+    .card { background: #fff; border: 1px solid #E5E7EB; }
+    .field-label { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7280; font-weight: 600; }
+    .prose-tight p { margin-bottom: 0.55rem; }
+    canvas { max-height: 320px; }
+    @media (max-width: 640px) {
+      canvas { max-height: 260px; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <header class="bg-white border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="text-xs font-semibold tracking-widest uppercase text-accent bg-soft px-2.5 py-1 rounded">Original Research</span>
+        <span class="text-xs text-muted">Rheumatol Ther (2024) 11:1363–1382</span>
+        <span class="text-xs text-muted">Open Access · CC BY-NC 4.0</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight max-w-5xl">
+        Safety and Efficacy of Bimekizumab in Patients with Psoriatic Arthritis: 2-Year Results from Two Phase 3 Studies
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-body max-w-5xl leading-relaxed">
+        Philip J. Mease · Joseph F. Merola · Yoshiya Tanaka · Laure Gossec · Iain B. McInnes · Christopher T. Ritchlin · Robert B. M. Landewé · Akihiko Asahina · Barbara Ink · Andrea Heinrichs · Rajan Bajracharya · Vishvesh Shende · Jason Coarse · Laura C. Coates
+      </p>
+      <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+        <span>Received 16 Jun 2024 · Accepted 26 Jul 2024 · Published 31 Aug 2024 · Corrected 2025</span>
+        <a class="text-accent hover:underline font-medium" href="https://doi.org/10.1007/s40744-024-00708-8" target="_blank" rel="noopener">doi:10.1007/s40744-024-00708-8</a>
+        <a class="text-accent hover:underline" href="https://clinicaltrials.gov/study/NCT03895203" target="_blank" rel="noopener">NCT03895203</a>
+        <a class="text-accent hover:underline" href="https://clinicaltrials.gov/study/NCT03896581" target="_blank" rel="noopener">NCT03896581</a>
+        <a class="text-accent hover:underline" href="https://clinicaltrials.gov/study/NCT04009499" target="_blank" rel="noopener">NCT04009499</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+
+    <!-- Bibliometrics -->
+    <section>
+      <h2 class="text-lg font-semibold text-ink mb-3">Journal bibliometrics</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="card rounded-xl p-4">
+          <div class="field-label">Journal</div>
+          <div class="mt-1 font-semibold text-ink text-sm leading-snug">Rheumatology and Therapy</div>
+          <div class="text-xs text-muted mt-1">Adis / Springer Nature · UK · OA</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="field-label">Impact Factor</div>
+          <div class="mt-1 font-semibold text-ink text-xl">3.1</div>
+          <div class="text-xs text-muted mt-1">JIF 2025 · 5-yr IF 3.6 · Cites/Doc 2yr 2.92</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="field-label">SJR</div>
+          <div class="mt-1 font-semibold text-ink text-xl">1.099</div>
+          <div class="text-xs text-muted mt-1">2024 · 0.991 (2025)</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="field-label">Subject ranking</div>
+          <div class="mt-1 font-semibold text-ink text-sm">Rheumatology Q2</div>
+          <div class="text-xs text-muted mt-1">Immunology &amp; Allergy Q2 (Scimago)</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="field-label">h-index</div>
+          <div class="mt-1 font-semibold text-ink text-xl">40</div>
+          <div class="text-xs text-muted mt-1">Scimago 2024 (journal)</div>
+        </div>
+        <div class="card rounded-xl p-4">
+          <div class="field-label">Article</div>
+          <div class="mt-1 font-semibold text-ink text-sm">~23 citations</div>
+          <div class="text-xs text-muted mt-1">PMC11422409 · ISSN 2198-6576 / 2198-6584</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Study Snapshot TASK 1 -->
+    <section>
+      <h2 class="text-lg font-semibold text-ink mb-3">Study Snapshot — TASK 1 structured extraction (complete)</h2>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Title</div>
+          <p class="mt-1 font-medium text-ink">Safety and Efficacy of Bimekizumab in Patients with Psoriatic Arthritis: 2-Year Results from Two Phase 3 Studies</p>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Publish date</div>
+          <p class="mt-1 text-body text-sm leading-relaxed">Received 16 June 2024; Accepted 26 July 2024; Published online 31 August 2024; corrected publication 2025. Journal issue October 2024, volume 11, pages 1363–1382. Prior presentation: accepted as abstract, ICS Ghent 2024, 5–7 September 2024.</p>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">DOI</div>
+          <p class="mt-1"><a class="text-accent hover:underline font-medium" href="https://doi.org/10.1007/s40744-024-00708-8" target="_blank" rel="noopener">https://doi.org/10.1007/s40744-024-00708-8</a></p>
+          <p class="text-xs text-muted mt-2">Supplementary information: https://doi.org/10.1007/s40744-024-00708-8 · Digital features: https://doi.org/10.6084/m9.figshare.26379796</p>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Authors (complete)</div>
+          <p class="mt-1 text-sm text-body leading-relaxed">Philip J. Mease (corresponding; Providence-Swedish Medical Center and University of Washington, Seattle, WA, USA; pmease@philipmease.com); Joseph F. Merola (Harvard Medical School / Brigham and Women’s Hospital; current affiliation UT Southwestern); Yoshiya Tanaka (University of Occupational and Environmental Health, Kitakyushu, Japan); Laure Gossec (Sorbonne Université / AP-HP Pitié-Salpêtrière, Paris); Iain B. McInnes (University of Glasgow); Christopher T. Ritchlin (University of Rochester); Robert B. M. Landewé (Amsterdam Rheumatology &amp; Clinical Immunology Center and Zuyderland MC); Akihiko Asahina (The Jikei University School of Medicine, Tokyo); Barbara Ink, Rajan Bajracharya, Vishvesh Shende (UCB Pharma, Slough, UK); Andrea Heinrichs (UCB Biosciences GmbH, Monheim, Germany); Jason Coarse (UCB Pharma, Morrisville, NC, USA); Laura C. Coates (University of Oxford / Oxford Biomedical Research Centre).</p>
+        </article>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Design</div>
+          <div class="mt-2 text-sm text-body space-y-2 leading-relaxed">
+            <p>Two parallel phase 3 multicenter randomized double-blind placebo-controlled studies feeding a multicenter open-label extension (OLE).</p>
+            <p><strong>BE OPTIMAL (NCT03895203):</strong> 52-week phase 3 RCT in bDMARD-naïve active PsA. 16-week placebo-controlled double-blind period then 36-week active treatment-blind period. Randomization 3:2:1 to bimekizumab 160 mg Q4W : placebo : adalimumab 40 mg Q2W (active reference; study not powered for ADA vs BKZ or PBO comparisons). From week 16, placebo-randomized patients received BKZ 160 mg Q4W. ADA-randomized patients switched to BKZ 160 mg Q4W at week 52 with no washout, regardless of response.</p>
+            <p><strong>BE COMPLETE (NCT03896581):</strong> 16-week phase 3 RCT in TNFi-IR active PsA. Randomization 2:1 to BKZ 160 mg Q4W or placebo.</p>
+            <p><strong>BE VITAL (NCT04009499):</strong> ongoing multicenter OLE commencing 13 August 2019. Week-52 BE OPTIMAL completers and week-16 BE COMPLETE completers who met eligibility received BKZ 160 mg Q4W regardless of feeder study or prior randomization. Treatment period up to 140 weeks (extended past week 140 in some countries). Safety follow-up 20 weeks after last dose. Visits Q4W from OLE entry to week 12, then every 12 weeks; self-administration permitted after week 12.</p>
+          </div>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Country / sites</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">Multinational program. Patients in both feeder studies were recruited during the same period at overlapping study sites and countries. Primary publications report BE OPTIMAL at 135 sites (Australia, Belgium, Canada, Czechia, France, Germany, Hungary, Italy, Japan, Poland, Russia, Spain, UK, US) and BE COMPLETE at 92 sites (Australia, Canada, Czech Republic, Germany, Hungary, Italy, Japan, Poland, Russia, UK, US). Sponsor: UCB Pharma. Conducted per Declaration of Helsinki and ICH-GCP; local IRB/IEC approval; written informed consent (separate consent for OLE).</p>
+          <div class="field-label mt-5">Population</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">Adults with long-standing moderate-to-severe active psoriatic arthritis meeting CASPAR criteria. BE OPTIMAL Randomized Set N=852 (PBO 281; BKZ 431; ADA 140). BE COMPLETE Randomized Set N=400 (PBO 133; BKZ 267). Completers to week 104/100: 710/852 (83.3%) bDMARD-naïve and 322/400 (80.5%) TNFi-IR. OLE entry from BE OPTIMAL: 90.4% (254/281) PBO-randomized, 87.9% (379/431) BKZ-randomized, 86.4% (121/140) ADA-randomized. OLE entry from BE COMPLETE: 91.0% (121/133) PBO-randomized, 95.9% (256/267) BKZ-randomized. Week-104 completers BE OPTIMAL: 85.1% (n=239) PBO-rand, 83.3% (n=359) BKZ-rand, 80.0% (n=112) ADA-rand. Week-100 completers BE COMPLETE: 80.5% (n=107) PBO-rand and 80.5% (n=215) BKZ-rand. Treatment arms generally comparable within each trial (Supplementary Table S1); baseline characteristics previously reported as representative of long-standing moderate-to-severe PsA.</p>
+        </article>
+      </div>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Criteria (verbatim / as stated in this paper and feeder-protocol language cited by this paper)</div>
+        <div class="mt-2 text-sm text-body space-y-2 leading-relaxed prose-tight">
+          <p>“Inclusion and exclusion criteria for BE OPTIMAL and BE COMPLETE have been reported previously [24, 25]. Patients in both studies were recruited during the same period of time at overlapping study sites and countries.”</p>
+          <p>“All studies assessed subcutaneous bimekizumab 160 mg every 4 weeks (Q4W) in patients with active PsA who met the CASPAR criteria [26].”</p>
+          <p>“In BE OPTIMAL, patients with current or prior exposure to any biologics for the treatment of PsA or psoriasis were excluded. In BE COMPLETE, patients were required to have had a prior inadequate response or intolerance to one or two TNFi for either PsA or psoriasis; patients with current or previous exposure to any other biologics were excluded. Patients with a prior history of uveitis and/or inflammatory bowel disease were not excluded from either study.”</p>
+          <p>“To be eligible for enrollment in the BE VITAL OLE, patients must have completed either week 52 of BE OPTIMAL or week 16 of BE COMPLETE, been expected to benefit from the OLE per the investigator’s discretion, not met any withdrawal criteria in either feeder study, and provided separate informed consent for the OLE.”</p>
+          <p>Feeder eligibility as referenced by this program (primary publications / protocols): age ≥18 years; documented adult-onset PsA meeting CASPAR for ≥6 months prior to screening; baseline TJC ≥3 of 68 and SJC ≥3 of 66; ≥1 active psoriatic lesion and/or documented history of plaque psoriasis; RF and anti-CCP negative (BE OPTIMAL protocol). BE COMPLETE additionally required investigator-assessed inadequate response (lack of efficacy after ≥3 months at an approved dose) or intolerance to 1 or 2 TNFi for PsA or psoriasis; TNFi washout 3 months except etanercept 28 days. History of IBD without active symptomatic disease at screening/baseline was allowed. Concomitant NSAIDs/COX-2 inhibitors, analgesics, oral corticosteroids, MTX, LEF, SSZ, HCQ and/or apremilast permitted if stable per protocol. Exclusions included current/prior non-allowed biologics, active or recent serious infection, pregnancy/breastfeeding, and non-plaque psoriasis phenotypes as specified in feeder protocols.</p>
+        </div>
+      </article>
+
+      <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Case / control</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">Not a case–control study. Parallel-group randomized assignment in feeder trials with subsequent unified open-label BKZ exposure. Analysis sets: Safety Set = all randomized patients who received ≥1 dose of bimekizumab; Randomized Set = all enrolled randomized patients, reported by initial randomization group (placebo-randomized, bimekizumab-randomized, and ADA-randomized [BE OPTIMAL only]). Placebo patients switched to BKZ at week 16 (both studies). ADA patients switched to BKZ at week 52 (BE OPTIMAL) without washout. Safety presented by treatment group and study period (week 0–52 vs 52–104). Efficacy presented by randomization group from feeder baseline. Any patient not entering the OLE was imputed as a non-responder per EULAR extension-reporting guidance.</p>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Intervention</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">Investigational: subcutaneous bimekizumab 160 mg every 4 weeks (Q4W), a humanized monoclonal IgG1 antibody that selectively inhibits IL-17F in addition to IL-17A. Reference (BE OPTIMAL only): adalimumab 40 mg Q2W through week 52, then direct switch to BKZ 160 mg Q4W with no washout. Placebo through week 16 then BKZ 160 mg Q4W. All OLE patients received BKZ 160 mg Q4W. Self-administration allowed after week 12 of OLE. No rescue-algorithm details beyond continuation of assigned treatment in feeder reports.</p>
+        </article>
+      </div>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Outcome</div>
+        <div class="mt-2 text-sm text-body space-y-2 leading-relaxed">
+          <p><strong>Primary objective of BE VITAL OLE:</strong> long-term safety and tolerability of bimekizumab in adult patients with PsA over up to 140 weeks.</p>
+          <p><strong>Secondary objective:</strong> long-term efficacy of bimekizumab. Safety and efficacy are reported as weeks from feeder-study baseline. Efficacy to week 104 (BE OPTIMAL) / week 100 (BE COMPLETE). PROs through week 104/88.</p>
+          <p><strong>Safety:</strong> TEAEs, serious TEAEs, study discontinuations due to TEAEs, drug-related TEAEs, severe TEAEs, deaths; topics of interest — adjudicated MACE, neutropenia, serious infections, fungal infections (including Candida), hypersensitivity, injection-site reactions, adjudicated suicidal ideation and behavior, malignancies (excluding NMSC separately noted), adjudicated IBD, uveitis, liver-function-test elevations (ALT &gt;3× ULN; AST or ALT &gt;3× ULN). Serious AE defined by death, life-threatening event, significant/persistent disability, congenital anomaly, hospitalization/prolongation, or important medical event. Severity (mild/moderate/severe) distinct from seriousness. MACE, SIB, hepatic events and IBD externally adjudicated.</p>
+          <p><strong>Efficacy:</strong> ACR20/50/70; PASI75/90/100 and ACR50+PASI100 in patients with ≥3% BSA psoriasis at baseline; MDA (≥5/7 criteria) and VLDA (7/7 criteria: TJC ≤1, SJC ≤1, PASI ≤1 or BSA ≤3%, Pain VAS ≤15, PGA-PsA-VAS ≤20, HAQ-DI ≤0.5, LEI tender entheseal points ≤1); resolution of TJC, SJC, enthesitis (LEI=0), dactylitis (LDI=0), nail psoriasis (mNAPSI=0); PASI ≤1; DAPSA HDA/MoDA/LDA/REM; PASDAS REM and LDA; HAQ-DI CfB and MCID (≥0.35 decrease if baseline ≥0.35); BASDAI total CfB; Pain VAS CfB and ≥30/50% improvement; PsAID-12 CfB and MCID (≥3 decrease if baseline ≥3); FACIT-Fatigue CfB and MCID (CfB ≥4 if baseline subscale ≤48); SF-36 PCS CfB.</p>
+        </div>
+      </article>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Variable</div>
+        <p class="mt-2 text-sm text-body leading-relaxed">Baseline values taken from feeder week 0 (EULAR extension guidance). Binary response variables: ACR20/50/70; PASI75/90/100; ACR50+PASI100; MDA; VLDA; SJC=0; TJC=0; LEI=0; LDI=0; mNAPSI=0; PASI ≤1; HAQ-DI MCID; Pain VAS ≥30%/≥50%; PsAID-12 MCID; FACIT-Fatigue MCID. Continuous: SJC and TJC change from baseline; HAQ-DI, BASDAI, Pain VAS, PsAID-12, FACIT-Fatigue, SF-36 PCS, mNAPSI CfB. Categorical disease-state: DAPSA REM (≤4), REM+LDA (≤14), PASDAS REM (≤1.9) and LDA (≤3.2). Safety coded to MedDRA v19.0 and expressed as exposure-adjusted incidence rates per 100 patient-years with 95% CI. Exposure denominators reported in Table 1 (e.g., BE OPTIMAL BKZ total week 0–52: n=702, 595.6 PY; week 52–104 BKZ total n=773, 738.0 PY including ADA→BKZ switchers after switch; BE COMPLETE week 0–52 BKZ total n=388, 340.0 PY; week 52–104 n=361, 335.2 PY).</p>
+      </article>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Statistics</div>
+        <p class="mt-2 text-sm text-body leading-relaxed">No formal sample-size calculation for BE VITAL; size determined by eligible feeder completers. Feeder powering reported in primary publications. Descriptive statistics only. Safety Set for safety; Randomized Set for efficacy, by initial randomization. Missing binary outcomes: non-responder imputation (NRI) from feeder baseline; patients not entering OLE imputed as non-responders. Continuous: multiple imputation (MI). Categorical disease states: worst-category imputation. Observed-case (OC) data also reported for binary outcomes. Analyses in SAS 9.3 or higher. EAIRs with 95% CI. BE OPTIMAL not powered for statistical comparison of ADA vs BKZ or PBO. Safety also split by period (0–52 and 52–104) and, for week 52–104 OPTIMAL, includes events after ADA→BKZ switch only in the switcher column.</p>
+      </article>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Purposes</div>
+        <div class="mt-2 text-sm text-body space-y-2 leading-relaxed">
+          <p>PsA is chronic and requires long-term treatment with acceptable safety. Many patients cycle therapies after loss of response; ~20–50% change or discontinue a bDMARD within 1 year, and 2-year biologic survival in any line is 31.9–41.7%. IL-17A and IL-17F are overlapping drivers of joint and skin inflammation (~50% homology; homo- and heterodimers). Dual neutralization is more potent in vitro than neutralizing either isoform alone. Bimekizumab had demonstrated 1-year efficacy and safety in BE OPTIMAL (naïve) and BE COMPLETE (TNFi-IR). This report provides 2-year clinical safety and efficacy from BE VITAL, including 1-year post-switch data after ADA→BKZ without washout.</p>
+          <p>Key Summary Points state the purpose as helping clinicians and patients decide on long-term options, and testing whether dual IL-17A/F inhibition maintains consistent efficacy in both bDMARD-naïve and TNFi-IR patients.</p>
+        </div>
+      </article>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Result (all findings — no omission of reported numerical results)</div>
+        <div class="mt-2 text-sm text-body space-y-3 leading-relaxed">
+          <p><strong>Disposition.</strong> 710/852 (83.3%) bDMARD-naïve and 322/400 (80.5%) TNFi-IR patients completed week 104/100. BE OPTIMAL week-104 completion by randomization: PBO 85.1% (239/281), BKZ 83.3% (359/431), ADA 80.0% (112/140). BE COMPLETE week-100: PBO 80.5% (107/133), BKZ 80.5% (215/267). Completion rates include small numbers not on randomized treatment (OPTIMAL week 52: 9 [1.1%], week 104: 8 [0.9%]; COMPLETE week 52: 4 [1.0%], week 100: 2 [0.5%]). Two COMPLETE patients classified as ongoing at week 52 without a week-52 visit and without a formal discontinuation reason.</p>
+
+          <p><strong>Safety — overall TEAE burden to 2 years (abstract / results).</strong> Up to 104 weeks, BKZ-treated patients had TEAE EAIRs of 179.9 (95% CI 166.9, 193.7) per 100 PY in BE OPTIMAL and 100.3 (89.2, 112.4) in BE COMPLETE. Incidence rates of TEAEs and other safety events remained generally consistent from week 0–52 to week 52–104 and did not increase with exposure.</p>
+
+          <p><strong>Safety Table 1 — week 0–52 vs week 52–104 EAIRs /100 PY (95% CI).</strong></p>
+          <p>BE OPTIMAL week 0–52 BKZ total (n=702; 595.6 PY): TEAEs 223.0 (204.8, 242.3); serious TEAEs 7.8 (5.7, 10.4); discontinuation due to TEAEs 4.1 (2.6, 6.1); drug-related TEAEs 47.8 (41.7, 54.5); severe TEAEs 3.9 (2.5, 5.9); deaths 0.2 (0.0, 0.9) — one death due to motorcycle accident. ADA week 0–52 (n=140; 136.8 PY): TEAEs 209.4 (172.6, 251.7); serious 7.5 (3.6, 13.9); discontinuation 5.2 (2.1, 10.8); drug-related 53.6 (40.3, 69.9); severe 6.8 (3.1, 12.9); deaths 0.</p>
+          <p>BE OPTIMAL week 52–104 ADA→BKZ (n=121; 117.2 PY): TEAEs 164.5 (132.1, 202.4); serious 4.3 (1.4, 10.1); discontinuation 3.4 (0.9, 8.8); drug-related 36.0 (24.9, 50.2); severe 3.4 (0.9, 8.8); deaths 0.9 (0.0, 4.8) — one death due to acute myocardial infarction in a 51-year-old woman who switched from ADA at week 52, judged unrelated by investigator; cardiovascular risk-factor history.</p>
+          <p>BE OPTIMAL week 52–104 BKZ total including switchers (n=773; 738.0 PY): TEAEs 152.2 (139.6, 165.5); serious 8.2 (6.2, 10.6); discontinuation 3.0 (1.9, 4.6); drug-related 29.7 (25.5, 34.3); severe 3.8 (2.6, 5.6); deaths 0.1 (0.0, 0.8).</p>
+          <p>BE COMPLETE week 0–52 BKZ total (n=388; 340.0 PY): TEAEs 125.2 (110.0, 142.0); serious 7.0 (4.4, 10.4); discontinuation 5.1 (3.0, 8.1); drug-related 29.8 (23.9, 36.9); severe 4.8 (2.7, 7.8); deaths 0.3 (0.0, 1.6) — sudden death in a 54-year-old with hypertension, aortic regurgitation and ECG changes of CAD; no autopsy. Week 52–104 (n=361; 335.2 PY): TEAEs 87.3 (75.3, 100.6); serious 4.9 (2.8, 7.9); discontinuation 1.8 (0.7, 3.9); drug-related 16.6 (12.3, 21.8); severe 2.7 (1.2, 5.1); deaths 0.</p>
+
+          <p><strong>Most frequent TEAEs week 52–104.</strong> BE OPTIMAL: SARS-CoV-2 (COVID-19) 18.6 (15.4, 22.1); upper respiratory tract infection 6.3 (4.6, 8.4); oral candidiasis 5.5 (3.9, 7.5). BE COMPLETE: COVID-19 7.4 (4.7, 10.9); URTI 4.6 (2.6, 7.6); nasopharyngitis 4.3 (2.3, 7.2). All COVID-19 infections mild or moderate; none severe. Other common events across periods included nasopharyngitis, urinary tract infection.</p>
+
+          <p><strong>Fungal / Candida.</strong> Week 52–104 fungal infections: OPTIMAL 10.5 (8.3, 13.2); COMPLETE 4.6 (2.6, 7.5). Candida: 6.5 (4.8, 8.7) and 3.3 (1.7, 5.9). Most oral candidiasis (5.5 [3.9, 7.5] and 3.3 [1.7, 5.9]); next vulvovaginal candidiasis (OPTIMAL 0.8 [0.3, 1.8]; COMPLETE 0). One serious oropharyngeal candidiasis in OPTIMAL; no serious Candida in COMPLETE; no systemic Candida in either study. Week 0–104 Candida recurrence: OPTIMAL — 89.3% (735) no Candida, 6.4% (53) one event, 4.3% (35) ≥2 events; COMPLETE — 92.0% (357) none, 5.9% (23) one, 2.1% (8) ≥2. Discontinuation due to fungal infection week 52–104 low (all oral candidiasis): OPTIMAL 0.5 (0.1, 1.4); COMPLETE 0.6 (0.1, 2.2). No documented discontinuation after recurrent fungal infection. Nine patients discontinued after an oral candidiasis event on BKZ across both periods/studies. Most fungal infections mild/moderate, resolved with standard antifungal therapy. Investigator categorization may have coded some Candida as fungal NEC.</p>
+
+          <p><strong>Infections, MACE, hematologic, hypersensitivity, SIB, malignancy, IBD, uveitis, liver.</strong> Serious infections week 52–104: OPTIMAL 1.8 (0.9, 3.0); COMPLETE 0.6 (0.1, 2.2). Week 0–52 BKZ OPTIMAL six serious infections (cellulitis, gangrene, pneumonia, URTI, cystitis, UTI); ADA two (otitis media; herpes zoster plus atypical pneumonia). Adjudicated MACE week 52–104: OPTIMAL 0.4 (0.1, 1.2); COMPLETE 0. MACE while on BKZ included AMI, CVA, ischemic stroke, thrombotic cerebral infarction (0–52 OPTIMAL); two AMI and one ischemic stroke (investigator-related) (52–104 OPTIMAL); cerebral hemorrhage and sudden death (0–52 COMPLETE). Neutropenia week 52–104: 1.2 (0.6, 2.3) and 1.8 (0.7, 3.9). Injection-site reactions week 52–104: 1.8 (1.0, 3.1) vs 0.3 (0.0, 1.7); ADA week 0–52 ISR 10.2 (5.4, 17.4) vs BKZ 2.7 (1.6, 4.4). Hypersensitivity week 52–104: 6.9 (5.1, 9.1) and 3.6 (1.9, 6.4), mostly dermatitis/eczema 3.6 (2.4, 5.3) and 1.2 (0.3, 3.1). Serious hypersensitivity: one face swelling (OPTIMAL 52–104 0.1 [0.0, 0.8]); one dermatitis (COMPLETE 0.3 [0.0, 1.7]). Adjudicated SIB week 52–104: OPTIMAL 0.1 (0.0, 0.8); COMPLETE 0. Malignancies excluding NMSC week 52–104: 0.4 (0.1, 1.2) and 0.6 (0.1, 2.2). Adjudicated definite/probable IBD week 52–104: OPTIMAL 0.4 (0.1, 1.2); COMPLETE 0. Uveitis: 0 in both studies both periods. Thromboembolism rates low (Supplementary Table S5). ALT &gt;3× ULN week 52–104: OPTIMAL 8/764 (1.0%); COMPLETE 4/354 (1.1%). AST or ALT &gt;3× ULN: 15/764 (2.0%) and 8/354 (2.3%). No new safety signals; no additional signals after direct ADA→BKZ switch without washout.</p>
+
+          <p><strong>Efficacy — joints (NRI unless stated).</strong> ACR50 sustained week 52 to 104/100. BE OPTIMAL week 104 ACR50: BKZ-randomized 51.5%; PBO-randomized 50.5%; ADA-randomized 50.7%. BE COMPLETE week 100 ACR50: BKZ 50.6%; PBO 48.1%. ACR20 and ACR70 also sustained (Figure 2; OC also shown). SJC=0 at week 104/100: OPTIMAL BKZ 60.6%, PBO 58.0%, ADA 56.4%; COMPLETE BKZ 53.6%, PBO 60.9%. TJC=0 and CfB in SJC/TJC likewise sustained (Figure 5).</p>
+
+          <p><strong>Efficacy — skin (patients with ≥3% BSA at baseline; NRI).</strong> PASI100 sustained in BKZ- and PBO-randomized patients; increased after ADA→BKZ switch. OPTIMAL week 104 PASI100: BKZ 59.4%; PBO 60.0%; ADA 48.5% at week 52 → 60.3% at week 104. COMPLETE week 100 PASI100: BKZ 63.1%; PBO 65.9%. PASI75 and PASI90 also sustained (Figure 3; OC shown).</p>
+
+          <p><strong>Composite / MDA.</strong> MDA week 104 OPTIMAL: BKZ 52.4%; PBO 49.8%; ADA 50.7%. COMPLETE week 100: BKZ 44.9%; PBO 46.6%. VLDA and ACR50+PASI100 also sustained (Figure 4). ACR50+PASI100 denominators (≥3% BSA): OPTIMAL 140 PBO/BKZ, 217 BKZ, 68 ADA/BKZ; COMPLETE 88 PBO/BKZ, 176 BKZ.</p>
+
+          <p><strong>Enthesitis, dactylitis, nails (NRI; among those with baseline involvement).</strong> Enthesitis resolution (LEI=0) week 104/100 among LEI&gt;0 at baseline (OPTIMAL n: 70 PBO/BKZ, 143 BKZ, 36 ADA/BKZ; COMPLETE 36 PBO/BKZ, 106 BKZ): OPTIMAL 53.8% BKZ, 67.1% PBO, 55.6% ADA; COMPLETE 53.8% BKZ, 50.0% PBO. Dactylitis (LDI&gt;0 at baseline: OPTIMAL 33/56/11; COMPLETE 14/34) and nail psoriasis (mNAPSI&gt;0: OPTIMAL 156/244/75; COMPLETE 83/159) resolution reported in Figure 6 and described as sustained; ADA→BKZ associated with further nail improvement. DAPSA states and nail CfB in Supplementary Figures S2–S3.</p>
+
+          <p><strong>PROs / additional outcomes (Table 2; week 104 OPTIMAL / week 100 or 88 COMPLETE; NRI or MI as specified).</strong> HAQ-DI, BASDAI, Pain VAS, PsAID-12, FACIT-Fatigue and SF-36 PCS improvements were maintained. Table 2 reports NRI/OC percentages for PASI ≤1 or BSA ≤3%, DAPSA REM and REM+LDA, PASDAS REM and LDA, HAQ-DI MCID, Pain VAS ≥30% and ≥50%, PsAID-12 MCID, FACIT-Fatigue MCID, plus MI mean (SE) CfB for HAQ-DI, BASDAI (in those with baseline BASDAI ≥4), Pain VAS, PsAID-12, FACIT-Fatigue and SF-36 PCS. Published MI CfB examples include HAQ-DI approximately −0.3 range; Pain VAS approximately −20 to −31; PsAID-12 −2.2 to −2.3; FACIT-Fatigue +4.7 to +5.0; SF-36 PCS +8.4 to +8.8 (group-specific values in Table 2). PASDAS reported to week 88 in BE COMPLETE; several PROs likewise to week 88 in COMPLETE.</p>
+
+          <p><strong>Switch finding.</strong> After ADA→BKZ at week 52 without washout, joint efficacy was generally sustained through week 104 and skin and nail responses increased further, without an observed increase in adverse-event risk attributable to the immediate switch.</p>
+        </div>
+      </article>
+
+      <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Conclusion</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">“Bimekizumab was well tolerated for up to 2 years of treatment and no new safety signals were observed. Sustained clinical efficacy was observed up to 2 years in bDMARD-naïve and TNFi-IR patients with active PsA. Patients switching from adalimumab to bimekizumab demonstrated further improvement in skin and nail symptoms, and sustained efficacy in joint symptoms.” Responses were consistent across naïve and TNFi-IR populations. The safety profile was consistent with prior phase 2b/3 BKZ studies in PsA and psoriasis. “Bimekizumab is an effective, long-term treatment option for patients with PsA, irrespective of their prior biologic use.”</p>
+        </article>
+        <article class="card rounded-xl p-5 sm:p-6">
+          <div class="field-label">Innovation</div>
+          <p class="mt-2 text-sm text-body leading-relaxed">First 2-year integrated phase 3 + OLE report of dual IL-17A plus IL-17F inhibition with bimekizumab across both bDMARD-naïve and TNFi-IR PsA. Demonstrates that dual-isoform blockade maintains high-hurdle responses (ACR50, PASI100, MDA) without new long-term safety signals. Unique programmed switch from a TNFi reference (adalimumab) to BKZ at week 52 with no washout, showing incremental skin and nail gain while joints remain controlled and without added safety signal from overlapping biologics. High 2-year retention (~80–83%) with NRI from feeder baseline (conservative extension analysis).</p>
+        </article>
+      </div>
+
+      <article class="card rounded-xl p-5 sm:p-6 mt-4">
+        <div class="field-label">Limitation</div>
+        <div class="mt-2 text-sm text-body space-y-2 leading-relaxed">
+          <p>“A limitation of the BE VITAL OLE study is that it was not designed to compare treatment groups from BE OPTIMAL and BE COMPLETE.”</p>
+          <p>“Additionally, in BE OPTIMAL, there was not an early visit that assessed efficacy outcomes after the switch from reference treatment to bimekizumab. Therefore, the impact of receiving two biologics without a washout period between them could not be evaluated at an early time-point.”</p>
+          <p>“Also, in BE OPTIMAL, caution is needed when evaluating the reference (adalimumab)/bimekizumab treatment arm, as the switch took place regardless of treatment response. This may not be applicable to what is seen in the clinic.”</p>
+          <p>“In BE COMPLETE, as it was open-label following week 16 (versus BE OPTIMAL, which was open-label following week 52), patients received a greater duration of open-label treatment.”</p>
+          <p>Further limitations acknowledged: 3-year data still being collected; need for subgroup analyses of predictors of long-term response; need for real-world data with broader inclusion criteria. Descriptive (non-inferential) OLE analysis; NRI from baseline is conservative but can underestimate observed-case maintenance among continuers. Investigator-discretion coding of fungal events. Industry-sponsored (UCB) with several authors employed by or holding shares in UCB; extensive author–industry relationships disclosed.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Visualization -->
+    <section>
+      <h2 class="text-lg font-semibold text-ink mb-1">Key Results Visualization</h2>
+      <p class="text-sm text-muted mb-4">Interactive Chart.js figures covering retention, ACR50, PASI100, MDA, safety EAIRs, common events, and domain resolution. Hover for exact published values and 95% CIs where reported. Efficacy bars use NRI from feeder baseline.</p>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">2-year completion (Randomized Set)</h3>
+          <p class="text-xs text-muted mb-2">Completers / randomized at feeder baseline</p>
+          <canvas id="chartRetention"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">ACR50 at week 104 / 100 (NRI)</h3>
+          <p class="text-xs text-muted mb-2">Sustained from week 52 in all randomization groups</p>
+          <canvas id="chartACR50"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">PASI100 at week 104 / 100 (NRI)</h3>
+          <p class="text-xs text-muted mb-2">≥3% BSA psoriasis at baseline; ADA arm shows week-52 vs week-104 after switch</p>
+          <canvas id="chartPASI"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">MDA at week 104 / 100 (NRI)</h3>
+          <p class="text-xs text-muted mb-2">≥5 of 7 MDA criteria</p>
+          <canvas id="chartMDA"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">TEAE EAIR per 100 PY by period</h3>
+          <p class="text-xs text-muted mb-2">Rates did not increase with longer exposure</p>
+          <canvas id="chartTEAE"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">Selected AESI EAIRs, week 52–104</h3>
+          <p class="text-xs text-muted mb-2">BKZ total after week 52 (OPTIMAL includes ADA switchers)</p>
+          <canvas id="chartAESI"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">Most frequent TEAEs, week 52–104 (EAIR)</h3>
+          <p class="text-xs text-muted mb-2">COVID-19 dominated year 2; oral candidiasis remained a BKZ-class event</p>
+          <canvas id="chartCommon"></canvas>
+        </div>
+        <div class="card rounded-xl p-4 sm:p-5">
+          <h3 class="text-sm font-semibold text-ink">Domain resolution at week 104 / 100 (NRI)</h3>
+          <p class="text-xs text-muted mb-2">SJC=0 in all randomized; LEI=0 among baseline enthesitis</p>
+          <canvas id="chartDomain"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card rounded-xl p-5 sm:p-6">
+      <h2 class="text-lg font-semibold text-ink mb-2">Trial registration and data sharing</h2>
+      <p class="text-sm text-body leading-relaxed">BE OPTIMAL NCT03895203 · BE COMPLETE NCT03896581 · BE VITAL NCT04009499. Funded by UCB Pharma. Data may be requested by qualified researchers 6 months after US and/or European product approval or after global development discontinuation, and 18 months after trial completion, via an independent review panel at Vivli.org under a signed data-sharing agreement. Anonymized individual patient data and redacted documents (raw and analysis-ready datasets, protocol, blank/annotated CRF, SAP, dataset specifications, CSR) available in English typically for 12 months on a password-protected portal.</p>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-white mt-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-xs text-muted leading-relaxed">
+      Single-page structured extraction of Mease et al., Rheumatol Ther 2024;11:1363–1382. Journal metrics from Springer journal page (JIF 3.1 / 5-yr 3.6, 2025) and Scimago/Resurchify (SJR 1.099, h-index 40, Q2 Rheumatology and Immunology &amp; Allergy). This page is an independent research digest; it is not affiliated with UCB or the publisher. Always verify numbers against the open-access original article.
+    </div>
+  </footer>
+
+  <script>
+    const tick = { color: '#6B7280', font: { size: 11 } };
+    const grid = { color: '#F3F4F6' };
+    const legend = { labels: { boxWidth: 12, font: { size: 11 }, color: '#374151' } };
+    Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+    Chart.defaults.color = '#374151';
+
+    const tooltipCI = {
+      backgroundColor: '#1F2937',
+      titleColor: '#fff',
+      bodyColor: '#E5E7EB',
+      padding: 10,
+      cornerRadius: 8
+    };
+
+    new Chart(document.getElementById('chartRetention'), {
+      type: 'bar',
+      data: {
+        labels: ['BE OPTIMAL PBO', 'BE OPTIMAL BKZ', 'BE OPTIMAL ADA', 'BE COMPLETE PBO', 'BE COMPLETE BKZ', 'Overall naïve', 'Overall TNFi-IR'],
+        datasets: [{
+          label: 'Completed week 104/100 (%)',
+          data: [85.1, 83.3, 80.0, 80.5, 80.5, 83.3, 80.5],
+          backgroundColor: ['#A5B4FC', '#4338CA', '#818CF8', '#C7D2FE', '#3730A3', '#6366F1', '#4F46E5']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCI, callbacks: { label: ctx => `${ctx.parsed.y}% completed (NRI denominator = randomized)` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: tick, grid, title: { display: true, text: '%', color: '#6B7280' } },
+          x: { ticks: { ...tick, maxRotation: 45, minRotation: 0 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartACR50'), {
+      type: 'bar',
+      data: {
+        labels: ['OPTIMAL PBO/BKZ', 'OPTIMAL BKZ', 'OPTIMAL ADA→BKZ', 'COMPLETE PBO/BKZ', 'COMPLETE BKZ'],
+        datasets: [{
+          label: 'ACR50 % (NRI)',
+          data: [50.5, 51.5, 50.7, 48.1, 50.6],
+          backgroundColor: '#4338CA'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCI, callbacks: { label: ctx => `ACR50 ${ctx.parsed.y}% (NRI, week 104/100)` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: tick, grid, title: { display: true, text: '% responders', color: '#6B7280' } },
+          x: { ticks: { ...tick, maxRotation: 40 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartPASI'), {
+      type: 'bar',
+      data: {
+        labels: ['OPT PBO/BKZ W104', 'OPT BKZ W104', 'OPT ADA W52', 'OPT ADA→BKZ W104', 'COM PBO/BKZ W100', 'COM BKZ W100'],
+        datasets: [{
+          label: 'PASI100 % (NRI, BSA≥3%)',
+          data: [60.0, 59.4, 48.5, 60.3, 65.9, 63.1],
+          backgroundColor: ['#818CF8', '#4338CA', '#C7D2FE', '#3730A3', '#A5B4FC', '#312E81']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCI, callbacks: { label: ctx => `PASI100 ${ctx.parsed.y}% (NRI; ≥3% BSA at baseline)` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: tick, grid },
+          x: { ticks: { ...tick, maxRotation: 45 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartMDA'), {
+      type: 'bar',
+      data: {
+        labels: ['OPTIMAL PBO/BKZ', 'OPTIMAL BKZ', 'OPTIMAL ADA→BKZ', 'COMPLETE PBO/BKZ', 'COMPLETE BKZ'],
+        datasets: [{
+          label: 'MDA % (NRI)',
+          data: [49.8, 52.4, 50.7, 46.6, 44.9],
+          backgroundColor: '#4F46E5'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCI, callbacks: { label: ctx => `MDA ${ctx.parsed.y}% (NRI)` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: tick, grid },
+          x: { ticks: { ...tick, maxRotation: 40 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartTEAE'), {
+      type: 'bar',
+      data: {
+        labels: ['OPT BKZ 0–52', 'OPT ADA 0–52', 'OPT ADA→BKZ 52–104', 'OPT BKZ total 52–104', 'COM BKZ 0–52', 'COM BKZ 52–104'],
+        datasets: [{
+          label: 'TEAE EAIR /100 PY',
+          data: [223.0, 209.4, 164.5, 152.2, 125.2, 87.3],
+          backgroundColor: '#4338CA'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...tooltipCI,
+            callbacks: {
+              label: (ctx) => {
+                const cis = [
+                  '223.0 (204.8–242.3)',
+                  '209.4 (172.6–251.7)',
+                  '164.5 (132.1–202.4)',
+                  '152.2 (139.6–165.5)',
+                  '125.2 (110.0–142.0)',
+                  '87.3 (75.3–100.6)'
+                ];
+                return `EAIR ${cis[ctx.dataIndex]} /100 PY`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: tick, grid, title: { display: true, text: 'EAIR /100 PY', color: '#6B7280' } },
+          x: { ticks: { ...tick, maxRotation: 45 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartAESI'), {
+      type: 'bar',
+      data: {
+        labels: ['Serious TEAE', 'Disc. due to TEAE', 'Serious infection', 'Fungal inf.', 'Candida', 'MACE adj.', 'Malign. ex-NMSC', 'IBD adj.', 'SIB adj.', 'Neutropenia', 'Hypersensitivity'],
+        datasets: [
+          {
+            label: 'BE OPTIMAL 52–104',
+            data: [8.2, 3.0, 1.8, 10.5, 6.5, 0.4, 0.4, 0.4, 0.1, 1.2, 6.9],
+            backgroundColor: '#4338CA'
+          },
+          {
+            label: 'BE COMPLETE 52–104',
+            data: [4.9, 1.8, 0.6, 4.6, 3.3, 0, 0.6, 0, 0, 1.8, 3.6],
+            backgroundColor: '#A5B4FC'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend,
+          tooltip: {
+            ...tooltipCI,
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} /100 PY`
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: tick, grid, title: { display: true, text: 'EAIR /100 PY', color: '#6B7280' } },
+          x: { ticks: { ...tick, maxRotation: 50 }, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartCommon'), {
+      type: 'bar',
+      data: {
+        labels: ['COVID-19', 'URTI', 'Oral candidiasis', 'Nasopharyngitis', 'UTI'],
+        datasets: [
+          { label: 'OPTIMAL 52–104', data: [18.6, 6.3, 5.5, 5.3, 4.2], backgroundColor: '#4338CA' },
+          { label: 'COMPLETE 52–104', data: [7.4, 4.6, 3.3, 4.3, 4.0], backgroundColor: '#A5B4FC' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend,
+          tooltip: {
+            ...tooltipCI,
+            callbacks: {
+              afterBody: (items) => {
+                const i = items[0].dataIndex;
+                const notes = [
+                  'All COVID-19 mild/moderate; none severe',
+                  '',
+                  'Most Candida events; 1 serious oropharyngeal candidiasis in OPTIMAL',
+                  '',
+                  ''
+                ];
+                return notes[i] || '';
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: tick, grid, title: { display: true, text: 'EAIR /100 PY', color: '#6B7280' } },
+          x: { ticks: tick, grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('chartDomain'), {
+      type: 'bar',
+      data: {
+        labels: ['SJC=0 OPT PBO', 'SJC=0 OPT BKZ', 'SJC=0 OPT ADA', 'SJC=0 COM PBO', 'SJC=0 COM BKZ', 'LEI=0 OPT PBO', 'LEI=0 OPT BKZ', 'LEI=0 OPT ADA', 'LEI=0 COM PBO', 'LEI=0 COM BKZ'],
+        datasets: [{
+          label: '% resolution (NRI)',
+          data: [58.0, 60.6, 56.4, 60.9, 53.6, 67.1, 53.8, 55.6, 50.0, 53.8],
+          backgroundColor: [
+            '#A5B4FC','#4338CA','#818CF8','#C7D2FE','#3730A3',
+            '#A5B4FC','#4338CA','#818CF8','#C7D2FE','#3730A3'
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCI, callbacks: { label: ctx => `${ctx.parsed.y}% (NRI)` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: tick, grid },
+          x: { ticks: { ...tick, maxRotation: 55 }, grid: { display: false } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

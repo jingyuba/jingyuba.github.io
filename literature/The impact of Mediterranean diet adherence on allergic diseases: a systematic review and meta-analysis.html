@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The impact of Mediterranean diet adherence on allergic diseases: a systematic review and meta-analysis</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-error-bars@3.0.0/dist/chartjs-plugin-error-bars.min.js"></script>
+<style>
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  .metric-card { transition: transform 0.15s ease; }
+  .metric-card:hover { transform: translateY(-2px); }
+  .section-card { border: 1px solid #E5E7EB; }
+  @media (max-width: 640px) {
+    .header-title { font-size: 1.25rem; line-height: 1.4; }
+  }
+</style>
+</head>
+<body class="bg-[#FAFAFA] text-[#374151] antialiased">
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-500">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Meta-analysis</span>
+          <span>Journal of Nutritional Science · 2026 · Vol 15 · e61</span>
+        </div>
+        <h1 class="header-title text-xl sm:text-2xl lg:text-3xl font-bold text-[#1F2937] leading-tight">
+          The impact of Mediterranean diet adherence on allergic diseases: a systematic review and meta-analysis
+        </h1>
+        <p class="text-sm sm:text-base text-gray-600">
+          Eleftheria Panagiotou, Eleni Andreou and Stella A. Nicolaou
+        </p>
+        <p class="text-sm text-gray-500">
+          Department of Life Sciences, School of Life and Health Sciences, University of Nicosia, Cyprus
+        </p>
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <a href="https://doi.org/10.1017/jns.2026.10125" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-800 font-medium underline underline-offset-2">
+            doi:10.1017/jns.2026.10125
+          </a>
+          <span class="text-gray-400">|</span>
+          <span>Received 27 Aug 2025 · Revised 16 Mar 2026 · Accepted 19 Jun 2026</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Bibliometrics -->
+    <section>
+      <h2 class="text-lg font-semibold text-[#1F2937] mb-4">Bibliometrics</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">Impact Factor</div>
+          <div class="text-2xl font-bold text-indigo-700">2.3</div>
+          <div class="text-xs text-gray-400 mt-1">2-year (Clarivate)</div>
+        </div>
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">5-yr IF</div>
+          <div class="text-2xl font-bold text-indigo-700">3.0</div>
+          <div class="text-xs text-gray-400 mt-1">Clarivate</div>
+        </div>
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">SJR</div>
+          <div class="text-2xl font-bold text-indigo-700">0.623</div>
+          <div class="text-xs text-gray-400 mt-1">2025 · Q2</div>
+        </div>
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">h-Index</div>
+          <div class="text-2xl font-bold text-indigo-700">48</div>
+          <div class="text-xs text-gray-400 mt-1">SCImago</div>
+        </div>
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">CiteScore</div>
+          <div class="text-2xl font-bold text-indigo-700">4.0</div>
+          <div class="text-xs text-gray-400 mt-1">Scopus</div>
+        </div>
+        <div class="metric-card bg-white rounded-lg border border-gray-200 p-4 text-center shadow-sm">
+          <div class="text-xs uppercase tracking-wide text-gray-500 mb-1">SNIP</div>
+          <div class="text-2xl font-bold text-indigo-700">0.842</div>
+          <div class="text-xs text-gray-400 mt-1">Scopus</div>
+        </div>
+      </div>
+      <div class="mt-3 text-sm text-gray-600 bg-white rounded-lg border border-gray-200 p-4">
+        <span class="font-medium text-[#1F2937]">Subject Ranking:</span> Food Science (Q2); Nutrition and Dietetics (Q2); Endocrinology, Diabetes and Metabolism (Q3). Publisher: Cambridge University Press (United Kingdom). ISSN: 2048-6790. Coverage: 2012–present. Open Access.
+      </div>
+    </section>
+
+    <!-- Study Snapshot -->
+    <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="bg-slate-50 border-b border-gray-200 px-5 py-4">
+        <h2 class="text-lg font-semibold text-[#1F2937]">Study Snapshot — Full Structured Extraction</h2>
+        <p class="text-sm text-gray-500 mt-1">All TASK-1 fields displayed completely without omission</p>
+      </div>
+
+      <div class="p-5 space-y-6">
+
+        <!-- Core identifiers -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Title</h3>
+            <p class="text-sm text-[#1F2937]">The impact of Mediterranean diet adherence on allergic diseases: a systematic review and meta-analysis</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Publish Date</h3>
+            <p class="text-sm text-[#1F2937]">2026 (Journal of Nutritional Science 15: e61). Received 27 August 2025 UTC; Revised 16 March 2026 UTC; Accepted 19 June 2026 UTC</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">DOI</h3>
+            <p class="text-sm"><a href="https://doi.org/10.1017/jns.2026.10125" class="text-indigo-600 hover:underline" target="_blank" rel="noopener">10.1017/jns.2026.10125</a></p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Authors</h3>
+            <p class="text-sm text-[#1F2937]">Eleftheria Panagiotou, Eleni Andreou and Stella A. Nicolaou</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Journal</h3>
+            <p class="text-sm text-[#1F2937]">Journal of Nutritional Science (Cambridge University Press / The Nutrition Society)</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Corresponding Author</h3>
+            <p class="text-sm text-[#1F2937]">Stella A. Nicolaou (nicolaou.s@unic.ac.cy)</p>
+          </div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- Design & Setting -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Design</h3>
+            <p class="text-sm text-[#1F2937]">Systematic review and meta-analysis following PRISMA 2020. Protocol registered in PROSPERO (CRD42023408724). Random-effects meta-analyses (DerSimonian-Laird) performed separately for asthma, wheezing, rhinitis and eczema. Qualitative synthesis for food allergy.</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Country (Authors / Studies)</h3>
+            <p class="text-sm text-[#1F2937]">Authors based in Cyprus (University of Nicosia). Included primary studies conducted in Spain (8), Greece (6), Turkey (2), United Kingdom (1), France (1), USA (1), Peru (1), Lebanon (1), Mexico (1), Japan (1), Portugal (1).</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Population</h3>
+            <p class="text-sm text-[#1F2937]">23 studies comprising a total of 111,583 participants of different ages (children 0–18 years, adults &gt;18 years, and pregnant women with offspring outcomes assessed), with or without a diagnosis of allergic disease (asthma, wheezing, allergic rhinitis, atopic eczema, or food allergy).</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Case / Control (Study Designs)</h3>
+            <p class="text-sm text-[#1F2937]">Observational studies (15 cross-sectional, 4 cohort, 3 population-based, 1 case–control) and interventional studies (randomised controlled trials) published from 2000 to April 2024. No animal models. Ten studies rated “Good” and thirteen “Fair” by NHLBI tool.</p>
+          </div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- PICOS / Criteria (verbatim) -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Criteria (PICOS — Verbatim from Table 1)</h3>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold text-[#1F2937] border-b">Parameter</th>
+                  <th class="px-3 py-2 text-left font-semibold text-[#1F2937] border-b">Description</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                <tr>
+                  <td class="px-3 py-2 font-medium align-top">Population</td>
+                  <td class="px-3 py-2">Children (0–18 years), adults (&gt;18 years), and pregnant women (with offspring outcomes assessed), with or without a diagnosis of allergic disease (asthma, allergic rhinitis, atopic eczema, or food allergy)</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-medium align-top">Intervention / Exposure</td>
+                  <td class="px-3 py-2">Higher adherence to the Mediterranean diet, assessed by a validated scoring instrument (e.g. KIDMED, MedDiet Score, or study-specific MD adherence score)</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-medium align-top">Comparison</td>
+                  <td class="px-3 py-2">Lower adherence to the Mediterranean diet (lowest category or score) or no specific dietary pattern</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-medium align-top">Outcome</td>
+                  <td class="px-3 py-2">Prevalence, incidence, or odds of allergic disease (asthma, wheezing, allergic rhinitis, atopic eczema, food allergy); or measures of disease severity/control in diagnosed individuals</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-medium align-top">Study</td>
+                  <td class="px-3 py-2">Observational studies (cross-sectional, cohort, case–control) and interventional studies (randomised controlled trials) published from 2000 to April 2024</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- Outcome, Intervention, Variable, Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Outcome</h3>
+            <p class="text-sm text-[#1F2937]">Primary outcomes: odds of asthma (11 studies, n = 71 152), wheezing (6 studies, n = 15 496), rhinitis (4 studies, n = 13 975), eczema (3 studies, n = 23 553). Secondary / qualitative: food allergy / food protein-induced allergic proctocolitis (FPIAP) (2 studies). Both prevalence/incidence in general populations and severity/control in diagnosed individuals were included (marked † in source tables).</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Intervention / Exposure</h3>
+            <p class="text-sm text-[#1F2937]">Higher versus lower adherence to the Mediterranean diet (MD). Adherence quantified by KIDMED, Mediterranean Diet Score (MDS / MedDiet Score), or study-specific indices (score ranges e.g. 0–8, 0–9, 0–12, 0–22, 0–55). Olive oil, fruits, vegetables, legumes, whole grains, nuts, moderate fish/seafood, limited red meat and sweets form the core components.</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Variable (Exposure Measurement)</h3>
+            <p class="text-sm text-[#1F2937]">MD adherence score treated as categorical (high vs low / moderate-good vs low) or continuous where reported. Preferential extraction of adjusted odds ratios when both adjusted and unadjusted estimates were available. Individual studies could contribute to more than one condition-specific analysis.</p>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Statistics</h3>
+            <p class="text-sm text-[#1F2937]">Natural-log transformation of ORs (log OR) prior to pooling. DerSimonian-Laird random-effects model with inverse-variance weighting. Heterogeneity: Tau², I² (25 % / 50 % / 75 % = low / moderate / high), Cochran’s Q. Publication bias: visual forest-plot inspection + Egger’s regression test. Analyses performed in R packages ‘meta’ and ‘metafor’. No meta-regression (small number of studies per outcome). Quality assessed with NHLBI 14-item tool (Good ≥75 %, Fair 50–75 %).</p>
+          </div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- Purposes -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Purposes</h3>
+          <p class="text-sm text-[#1F2937]">To determine the association between adherence to the Mediterranean diet and allergic diseases (asthma, allergic rhinitis, atopic eczema, and food allergy). To synthesise evidence across demographic and geographic populations, evaluate protective effects, and inform dietary strategies and public-health recommendations that transcend regional boundaries, emphasising the adaptability of MD principles to non-Mediterranean settings.</p>
+        </div>
+
+        <!-- Results (all findings) -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Result (All Findings)</h3>
+          <div class="space-y-3 text-sm text-[#1F2937]">
+            <p><strong>Study selection:</strong> 862 records identified → 137 duplicates removed → 725 screened → 45 full-text assessed → 23 studies included (Figure 1 PRISMA flow).</p>
+            <p><strong>Asthma (n = 11 studies):</strong> Pooled random-effects log OR = −0.18 (95 % CI −0.34 to −0.02). Statistically significant protective association. Moderate heterogeneity (Tau² = 0.03). Stronger effects in Mediterranean and paediatric populations. Individual ORs ranged from highly protective (e.g. 0.19–0.22) to null or adverse (one study OR 2.26).</p>
+            <p><strong>Wheezing (n = 6 studies):</strong> Pooled log OR = −0.29 (95 % CI −0.56 to −0.03). Statistically significant protective association. Moderate heterogeneity (Tau² = 0.06). Note: wheezing is a clinical symptom (airway hyper-responsiveness), not a discrete disease; phenotypes include transient early, persistent and late-onset wheeze.</p>
+            <p><strong>Rhinitis (n = 4 studies):</strong> Pooled log OR = −0.54 (95 % CI −1.00 to −0.08). Statistically significant protective association. Moderate heterogeneity (Tau² = 0.04). Strongest effects reported by Chatzi et al. (2007) and de Batlle et al. (2008).</p>
+            <p><strong>Eczema (n = 3 studies):</strong> Pooled log OR = 0.09 (95 % CI −0.02 to 0.20). No statistically significant association. Moderate heterogeneity (Tau² = 0.03). Consistent null findings across Morales Suárez-Varela et al. (2010), Bédard et al. (2020) and Chatzi et al. (2013).</p>
+            <p><strong>Food allergy / FPIAP (qualitative, 2 studies):</strong> Vassilopoulou et al. (2022) reported protective effect of maternal MD (especially olive oil and vegetables during pregnancy and breastfeeding) against food protein-induced allergic proctocolitis (p = 0.023). Nakano et al. (2023) found no significant association with FA incidence (p = 0.324). Insufficient quantitative data for meta-analysis.</p>
+            <p><strong>Overall interpretation:</strong> MD adherence associated with lower odds of asthma, wheezing and rhinitis; no influence on eczema risk. Protective associations biologically plausible via anti-inflammatory / antioxidant components (polyphenols, omega-3 PUFA, fibre, carotenoids) acting on airway inflammation.</p>
+          </div>
+        </div>
+
+        <!-- Key Results Visualization -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Key Results Visualization</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-50 rounded-lg p-4 border border-gray-100">
+              <h4 class="text-sm font-medium text-[#1F2937] mb-2 text-center">Pooled log Odds Ratios (Random-Effects)</h4>
+              <div class="relative h-64 sm:h-72">
+                <canvas id="chartLogOR"></canvas>
+              </div>
+              <p class="text-xs text-gray-500 mt-2 text-center">Negative log OR indicates protective association. Error bars = 95 % CI. Vertical dashed line at null (log OR = 0).</p>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-gray-100">
+              <h4 class="text-sm font-medium text-[#1F2937] mb-2 text-center">Corresponding Odds Ratios (exp of log OR)</h4>
+              <div class="relative h-64 sm:h-72">
+                <canvas id="chartOR"></canvas>
+              </div>
+              <p class="text-xs text-gray-500 mt-2 text-center">OR &lt; 1 indicates reduced odds with higher MD adherence. Error bars = 95 % CI. Horizontal dashed line at null (OR = 1).</p>
+            </div>
+          </div>
+          <div class="mt-4 bg-slate-50 rounded-lg p-4 border border-gray-100">
+            <h4 class="text-sm font-medium text-[#1F2937] mb-2 text-center">Number of Studies &amp; Participants by Outcome</h4>
+            <div class="relative h-56 sm:h-64">
+              <canvas id="chartN"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-gray-100">
+
+        <!-- Conclusion -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Conclusion</h3>
+          <p class="text-sm text-[#1F2937]">This meta-analysis provides evidence that adherence to the Mediterranean diet is associated with a significantly lower prevalence of asthma, wheezing and rhinitis. These protective associations are biologically plausible given the shared role of airway inflammation and the established anti-inflammatory and antioxidant properties of key MD components (fruits, vegetables, olive oil, omega-3 fatty acids). No significant protective effect was found against eczema, suggesting that its predominantly barrier-driven pathogenesis may not be as readily influenced by dietary patterns. Quantitative data on food allergy precluded meta-analysis; further research with standardised effect measures is needed. Promoting MD adherence may offer a valuable population-level strategy for allergy prevention. Future longitudinal studies with standardised methodologies, age-stratified analyses and culturally adapted MD interventions in non-Mediterranean settings are warranted to confirm causality and generalisability.</p>
+        </div>
+
+        <!-- Innovation -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Innovation</h3>
+          <p class="text-sm text-[#1F2937]">First comprehensive systematic review and meta-analysis simultaneously synthesising MD effects across four major allergic phenotypes (asthma, wheezing, rhinitis, eczema) plus qualitative synthesis of food allergy, using a pre-registered PROSPERO protocol and PRISMA 2020. Explicit evaluation of geographic (Mediterranean vs non-Mediterranean) and age-related effect modification, and emphasis on the global adaptability of MD principles to low- and middle-income settings undergoing dietary transition. Inclusion of both prevalence/incidence and severity/control outcomes, with transparent marking of outcome type.</p>
+        </div>
+
+        <!-- Limitation -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Limitation</h3>
+          <p class="text-sm text-[#1F2937]">Substantial methodological heterogeneity in MD scoring systems (KIDMED vs MDS vs study-specific indices), study designs (predominantly cross-sectional), and population age groups limited formal subgroup analyses and meta-regression. Most studies were observational; residual confounding (socio-economic status, physical activity, environmental exposures, genetic predisposition) cannot be excluded. Self-reported dietary intake introduces measurement error. Adult and maternal/prenatal strata contained too few studies for reliable pooled estimates. Pooling of prevalence/incidence with severity/control outcomes may introduce clinical heterogeneity. Limited quantitative data precluded meta-analysis for food allergy. Majority of studies conducted in Mediterranean or high-income countries, constraining generalisability to other food environments. Publication bias assessment was under-powered for outcomes with few studies.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-gray-400 pb-8">
+      <p>Generated single-page HTML report · Data extracted from Panagiotou et al. (2026) J Nutr Sci · Bibliometrics from Cambridge Core / SCImago / Clarivate (latest available)</p>
+      <p class="mt-1">PROSPERO registration: CRD42023408724 · Open Access under CC-BY 4.0</p>
+    </footer>
+  </main>
+
+  <script>
+    // Chart 1: log OR with 95% CI error bars
+    const ctx1 = document.getElementById('chartLogOR').getContext('2d');
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Asthma\n(n=11)', 'Wheezing\n(n=6)', 'Rhinitis\n(n=4)', 'Eczema\n(n=3)'],
+        datasets: [{
+          label: 'Pooled log OR',
+          data: [-0.18, -0.29, -0.54, 0.09],
+          backgroundColor: [
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(156, 163, 175, 0.6)'
+          ],
+          borderColor: [
+            'rgb(67, 56, 202)',
+            'rgb(67, 56, 202)',
+            'rgb(67, 56, 202)',
+            'rgb(107, 114, 128)'
+          ],
+          borderWidth: 1,
+          errorBars: {
+            'Asthma\n(n=11)': { plus: 0.16, minus: 0.16 },
+            'Wheezing\n(n=6)': { plus: 0.27, minus: 0.27 },
+            'Rhinitis\n(n=4)': { plus: 0.46, minus: 0.46 },
+            'Eczema\n(n=3)': { plus: 0.11, minus: 0.11 }
+          }
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                const vals = [
+                  { lo: -0.34, hi: -0.02 },
+                  { lo: -0.56, hi: -0.03 },
+                  { lo: -1.00, hi: -0.08 },
+                  { lo: -0.02, hi: 0.20 }
+                ];
+                const v = vals[ctx.dataIndex];
+                return `log OR: ${ctx.raw} (95% CI ${v.lo} to ${v.hi})`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            title: { display: true, text: 'log Odds Ratio' },
+            min: -1.2,
+            max: 0.4,
+            grid: { color: '#E5E7EB' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      },
+      plugins: [{
+        id: 'nullLine',
+        afterDraw: (chart) => {
+          const yAxis = chart.scales.y;
+          const xAxis = chart.scales.x;
+          const ctx = chart.ctx;
+          const y = yAxis.getPixelForValue(0);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(xAxis.left, y);
+          ctx.lineTo(xAxis.right, y);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#9CA3AF';
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }, {
+        id: 'errorBars',
+        afterDatasetsDraw: (chart) => {
+          const ctx = chart.ctx;
+          const meta = chart.getDatasetMeta(0);
+          const cis = [
+            [-0.34, -0.02],
+            [-0.56, -0.03],
+            [-1.00, -0.08],
+            [-0.02, 0.20]
+          ];
+          meta.data.forEach((bar, i) => {
+            const x = bar.x;
+            const yLo = chart.scales.y.getPixelForValue(cis[i][0]);
+            const yHi = chart.scales.y.getPixelForValue(cis[i][1]);
+            ctx.save();
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, yLo);
+            ctx.lineTo(x, yHi);
+            ctx.stroke();
+            // caps
+            ctx.beginPath();
+            ctx.moveTo(x - 4, yLo);
+            ctx.lineTo(x + 4, yLo);
+            ctx.moveTo(x - 4, yHi);
+            ctx.lineTo(x + 4, yHi);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      }]
+    });
+
+    // Chart 2: OR scale
+    const ctx2 = document.getElementById('chartOR').getContext('2d');
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['Asthma\n(n=11)', 'Wheezing\n(n=6)', 'Rhinitis\n(n=4)', 'Eczema\n(n=3)'],
+        datasets: [{
+          label: 'Pooled OR',
+          data: [0.835, 0.748, 0.583, 1.094],
+          backgroundColor: [
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(79, 70, 229, 0.7)',
+            'rgba(156, 163, 175, 0.6)'
+          ],
+          borderColor: [
+            'rgb(67, 56, 202)',
+            'rgb(67, 56, 202)',
+            'rgb(67, 56, 202)',
+            'rgb(107, 114, 128)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                const vals = [
+                  { lo: 0.71, hi: 0.98 },
+                  { lo: 0.57, hi: 0.97 },
+                  { lo: 0.37, hi: 0.92 },
+                  { lo: 0.98, hi: 1.22 }
+                ];
+                const v = vals[ctx.dataIndex];
+                return `OR: ${ctx.raw.toFixed(3)} (95% CI ${v.lo}–${v.hi})`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Odds Ratio' },
+            min: 0,
+            max: 1.5,
+            grid: { color: '#E5E7EB' }
+          },
+          y: {
+            grid: { display: false }
+          }
+        }
+      },
+      plugins: [{
+        id: 'nullLineOR',
+        afterDraw: (chart) => {
+          const xAxis = chart.scales.x;
+          const yAxis = chart.scales.y;
+          const ctx = chart.ctx;
+          const x = xAxis.getPixelForValue(1);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x, yAxis.top);
+          ctx.lineTo(x, yAxis.bottom);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#9CA3AF';
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }, {
+        id: 'errorBarsOR',
+        afterDatasetsDraw: (chart) => {
+          const ctx = chart.ctx;
+          const meta = chart.getDatasetMeta(0);
+          const cis = [
+            [0.71, 0.98],
+            [0.57, 0.97],
+            [0.37, 0.92],
+            [0.98, 1.22]
+          ];
+          meta.data.forEach((bar, i) => {
+            const y = bar.y;
+            const xLo = chart.scales.x.getPixelForValue(cis[i][0]);
+            const xHi = chart.scales.x.getPixelForValue(cis[i][1]);
+            ctx.save();
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(xLo, y);
+            ctx.lineTo(xHi, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(xLo, y - 4);
+            ctx.lineTo(xLo, y + 4);
+            ctx.moveTo(xHi, y - 4);
+            ctx.lineTo(xHi, y + 4);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      }]
+    });
+
+    // Chart 3: N studies & participants
+    const ctx3 = document.getElementById('chartN').getContext('2d');
+    new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: ['Asthma', 'Wheezing', 'Rhinitis', 'Eczema'],
+        datasets: [
+          {
+            label: 'Number of studies',
+            data: [11, 6, 4, 3],
+            backgroundColor: 'rgba(79, 70, 229, 0.75)',
+            borderColor: 'rgb(67, 56, 202)',
+            borderWidth: 1,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Participants (thousands)',
+            data: [71.15, 15.50, 13.98, 23.55],
+            backgroundColor: 'rgba(14, 165, 233, 0.65)',
+            borderColor: 'rgb(2, 132, 199)',
+            borderWidth: 1,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          tooltip: {
+            callbacks: {
+              afterBody: function(items) {
+                const idx = items[0].dataIndex;
+                const exact = [71152, 15496, 13975, 23553];
+                return `Exact N participants: ${exact[idx].toLocaleString()}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            type: 'linear',
+            position: 'left',
+            title: { display: true, text: 'Studies' },
+            min: 0,
+            max: 14,
+            ticks: { stepSize: 2 },
+            grid: { color: '#E5E7EB' }
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            title: { display: true, text: 'Participants (×1000)' },
+            min: 0,
+            max: 80,
+            grid: { drawOnChartArea: false }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

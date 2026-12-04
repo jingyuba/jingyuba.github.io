@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis: Emerging Approaches to Difficult-to-Manage Axial Spondyloarthritis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #0d9488;
+  --primary-dark: #0f766e;
+  --accent: #f59e0b;
+  --accent-light: #fbbf24;
+  --bg: #f0fdfa;
+  --card: #ffffff;
+  --text: #134e4a;
+  --muted: #5eead4;
+  --highlight: #14b8a6;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+  color: var(--text);
+  margin: 0;
+  padding: 1rem;
+  line-height: 1.6;
+  font-size: 1.05rem;
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+header {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white;
+  padding: 2rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 15px rgba(13,148,136,0.3);
+}
+h1 { margin: 0 0 0.5rem; font-size: 2.2rem; }
+h2 { color: var(--primary-dark); border-bottom: 3px solid var(--accent); padding-bottom: 0.3rem; margin-top: 2rem; }
+h3 { color: var(--primary); }
+.card {
+  background: var(--card);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  border-left: 5px solid var(--primary);
+}
+details {
+  background: #ecfdf5;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+summary { cursor: pointer; font-weight: bold; color: var(--primary-dark); font-size: 1.1rem; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  overflow-x: auto;
+  display: block;
+}
+th, td { border: 1px solid #99f6e4; padding: 0.6rem; text-align: left; }
+th { background: var(--primary); color: white; }
+tr:nth-child(even) { background: #f0fdfa; }
+.chart-container {
+  position: relative;
+  height: 400px;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+footer { text-align: center; margin-top: 2rem; color: #64748b; font-size: 0.9rem; }
+@media (max-width: 768px) {
+  h1 { font-size: 1.6rem; }
+  .container { padding: 0.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>Emerging Approaches to Difficult-to-Manage Axial Spondyloarthritis</h1>
+  <p>Yuan-Doré et al., Expert Opinion on Pharmacotherapy, 2026 | DOI: 10.1080/14656566.2026.2657996</p>
+</header>
+
+<details open>
+  <summary>Structured Metadata (YAML Frontmatter) – Click to expand/collapse</summary>
+  <pre style="white-space: pre-wrap; background: #f8fafc; padding: 1rem; border-radius: 0.5rem; overflow-x: auto;">
+---
+title: "Emerging approaches to difficult-to-manage axial spondyloarthritis"
+publishDate: "20260421"
+doi: "10.1080/14656566.2026.2657996"
+zoterolink: "zotero://select/items/@10.1080/14656566.2026.2657996"
+author:
+  - Jack Shi Jie Yuan-Doré
+  - Lucia Yin
+  - Syed Haider Tahir
+  - Sian Bamford
+  - Hasan Tahir
+journal: "Expert Opinion on Pharmacotherapy"
+impactFactor: "3.0"
+sjr: "0.75"
+subjectRanking: "Q2 in Medicine (miscellaneous); Rank #806/2493"
+hIndex: "85"
+design: "Narrative review and expert opinion"
+country:
+  - United Kingdom
+population: "Patients with axial spondyloarthritis (axSpA), with focus on difficult-to-manage (D2M) and treatment-refractory (TR) subsets per ASAS definitions"
+criteria: "ASAS D2M: failure/intolerance of ≥2 b/tsDMARDs with different mechanisms of action (unless contraindicated), insufficient control of signs/symptoms (ASDAS ≥2.1, active manifestations, rapid progression, or impaired QoL), and symptoms perceived as problematic by rheumatologist and/or patient. TR subset additionally requires objective inflammation (elevated CRP or MRI-active inflammation) and exclusion of non-inflammatory causes."
+case: "Review of cohorts; post-ASAS D2M prevalence 2.9–9.7%, TR 1.7–5.7%; pre-definition D2T 20–28%"
+control: "N/A (review article)"
+outcome: "Synthesis of definitions, pathophysiological mechanisms (inflammatory vs non-inflammatory), pharmacological and non-pharmacological management strategies"
+intervention: "N/A (literature review and expert synthesis)"
+variable: "Disease activity scores (ASDAS, BASDAI), CRP, MRI findings, comorbidities (fibromyalgia, obesity, smoking, depression/anxiety), structural damage, treatment history"
+statistics: "Narrative synthesis of observational cohort studies, clinical trials, and guideline reviews"
+purposes: "To provide a structured overview of the ASAS D2M classification for axSpA, characterize affected cohorts, examine driving mechanisms, and review emerging pharmacological and non-pharmacological strategies"
+result: "D2M affects ~10% in secondary care; driven by cytokine redundancy, structural/mechanical pain, nociplastic pain, comorbidities; majority benefit from multidisciplinary non-pharmacological care rather than further biologics"
+conclusion: "Shift from ‘next biologic’ to ‘right mechanism’ paradigm; prioritize mechanistic stratification, with novel/combination therapies for TR and MDT (physio, psychology, OT) for non-inflammatory drivers"
+innovation: "Integrates new ASAS D2M/TR definitions with mechanistic framework advocating underutilized non-pharmacological interventions and service redesign"
+limitation: "Sparse post-definition epidemiological data; heterogeneity in pre-ASAS studies; absence of head-to-head sequencing and combination trials; implementation gaps in non-pharmacological care"
+---
+  </pre>
+</details>
+
+<section class="card">
+  <h2>Step 2: Article Summary & Data Extraction</h2>
+  <h3>Part A: Core Summary</h3>
+  <p><strong>Core Objective:</strong> To review the newly published ASAS consensus definition of difficult-to-manage (D2M) axial spondyloarthritis (axSpA) and its treatment-refractory (TR) subset, characterize affected patient cohorts, elucidate multifactorial pathophysiological mechanisms, and outline emerging pharmacological and non-pharmacological management strategies.</p>
+  <p><strong>Methodology:</strong> Narrative literature review incorporating recent observational cohort studies applying the ASAS definition, translational and clinical trial data on cytokine pathways, structural and comorbidity mechanisms, and evidence for novel agents, combination therapies, and multidisciplinary interventions. Authors are based in UK rheumatology, physiotherapy, and medical education settings.</p>
+  <p><strong>Key Findings:</strong> Post-ASAS studies report D2M prevalence of 2.9–9.7% and TR of 1.7–5.7% (versus higher 20–28% in heterogeneous pre-definition D2T studies). Mechanisms include cytokine redundancy (TNF, IL-17/23, TL1A), inadequate bioavailability/compliance, structural damage/mechanical pain (up to 70% degenerative changes), central sensitization/fibromyalgia (~16%), obesity, smoking, depression, and gender differences. Novel agents (bimekizumab dual IL-17A/F, filgotinib, potential IL-23i in axial PsA, TL1A, ERAP1 inhibitors) and combination biologics show promise mainly for TR. Non-pharmacological approaches (high-intensity exercise, CBT, weight management, smoking cessation, psychological support) have robust efficacy but are underutilized.</p>
+  <p><strong>Conclusions & Limitations:</strong> Management should move from sequential biologics to mechanism-informed allocation. TR patients warrant novel/combination pharmacology; the majority of D2M require multidisciplinary care. Limitations include limited prospective data on the new definition, lack of head-to-head trials for sequencing, and a critical implementation gap for non-pharmacological interventions.</p>
+
+  <h3>Part B: Quantitative Data & Interactive Visualization</h3>
+  <h4>Key Metrics Table</h4>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr><th>Metric</th><th>Value / Range</th><th>Context / Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>D2M prevalence (post-ASAS definition)</td><td>2.9% – 9.7%</td><td>Observational cohorts [6–10]</td></tr>
+      <tr><td>TR-axSpA prevalence</td><td>1.7% – 5.7%</td><td>Same cohorts</td></tr>
+      <tr><td>Pre-definition D2T prevalence</td><td>20% – 28%</td><td>Heterogeneous earlier studies [11–15]</td></tr>
+      <tr><td>Fibromyalgia comorbidity</td><td>~16.4%</td><td>In axSpA patients</td></tr>
+      <tr><td>Degenerative spinal changes</td><td>Up to 70%</td><td>In axSpA cohorts</td></tr>
+      <tr><td>CRP normal in active disease</td><td>~40%</td><td>Limitation of inflammatory markers</td></tr>
+      <tr><td>High-intensity exercise compliance (3 mo)</td><td>76%</td><td>Sveaas et al. trial</td></tr>
+      <tr><td>12-month exercise maintenance</td><td>~40%</td><td>Same study</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Interactive Data Chart: Reported Prevalence of D2M / D2T axSpA</h4>
+  <div class="chart-container">
+    <canvas id="prevalenceChart"></canvas>
+  </div>
+  <ul>
+    <li>Post-ASAS definition yields substantially lower prevalence estimates (roughly 3–10% for D2M) compared with earlier heterogeneous D2T definitions (20–28%).</li>
+    <li>TR subset constitutes roughly half of the D2M group when objective inflammation is required.</li>
+    <li>Variability underscores the need for standardized application of the ASAS criteria in future epidemiological work.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Step 3: Global Trend Analysis</h2>
+  <p><strong>Current State:</strong> Worldwide, axSpA management has advanced with TNFi, IL-17i, and JAKi, yet a persistent subset of patients remains symptomatic. The 2025 ASAS D2M/TR definitions provide a standardized framework now being applied in European and other registries.</p>
+  <p><strong>Key Drivers:</strong> Expanded biologic/tsDMARD options revealing residual non-responders; recognition of nociplastic pain and comorbidities; growing evidence for exercise and psychological interventions; health-system pressure to optimize costly biologics and reduce unnecessary cycling.</p>
+  <p><strong>Regional Differences:</strong> Europe (UK, Netherlands, Germany) leads with registry data applying the new definition and BSR/ASAS-EULAR guideline updates. North America shows similar biologic access but variable multidisciplinary service integration. Asia-Pacific has rising incidence reports and increasing biologic use, yet limited published D2M cohort data to date. Resource-limited regions face greater access barriers to both advanced pharmacotherapy and specialist physiotherapy/psychology.</p>
+  <p><strong>Future Outlook (3–5 years):</strong> Expect wider adoption of ASAS definitions in trials and registries, head-to-head sequencing studies, biomarker-guided selection, formal evaluation of dual IL-17 and combination regimens in TR cohorts, and service redesign emphasizing integrated MDT care and digital behavioral tools. Non-pharmacological strategies will likely move from “adjunct” to core standard of care for non-TR D2M.</p>
+</section>
+
+<section class="card">
+  <h2>Step 4: Major Studies & Milestones to Date</h2>
+  <ol>
+    <li><strong>EULAR definition of difficult-to-treat rheumatoid arthritis</strong> – Nagy et al., 2021. Established the conceptual precedent of consensus definitions for treatment-resistant inflammatory arthritis, later adapted to PsA and axSpA.</li>
+    <li><strong>ASAS-EULAR recommendations for the management of axial spondyloarthritis: 2022 update</strong> – Ramiro et al., 2023. Current guideline framework emphasizing treat-to-target, switching mechanisms, and non-pharmacological care, yet lacking explicit D2M pathways.</li>
+    <li><strong>The ASAS consensus-based expert definition of difficult-to-manage, including treatment-refractory, axial spondyloarthritis</strong> – Poddubnyy et al., 2025. Landmark paper defining D2M and TR criteria that this review operationalizes.</li>
+    <li><strong>Observational cohort studies applying ASAS D2M criteria</strong> – Smits et al. (Dutch registry, 2025), Abreu et al., Garcia-Salinas et al., Proft et al. (RABBIT-SpA, 2026), Cinakli et al. First real-world prevalence and phenotypic data under the new definition.</li>
+    <li><strong>High-intensity exercise trials in axSpA</strong> – Sveaas et al., 2020 (and secondary analyses). Demonstrated reductions in disease activity, inflammation markers, fatigue, and mood, supporting non-pharmacological efficacy.</li>
+    <li><strong>Dual IL-17A/F inhibition data</strong> – Bimekizumab trials and matching-adjusted indirect comparisons (e.g., Maksymowych et al., 2024). Evidence that broader IL-17 blockade may outperform IL-17A alone, relevant for cytokine-redundancy hypotheses.</li>
+    <li><strong>Combination biologic experience</strong> – Valero-Martinez et al., 2023 (real-world dual therapy in SpA/PsA with IBD) and Lignou et al., 2025 systematic review. Early signals of efficacy with manageable safety, mainly in overlapping inflammatory conditions.</li>
+    <li><strong>2025 BSR guideline for treatment of axSpA with b/tsDMARDs</strong> – Zhao et al., 2025. Updated UK guidance acknowledging research needs around sequencing and combination therapy, aligning with D2M priorities.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>Generated analysis based on Yuan-Doré et al., Expert Opinion on Pharmacotherapy 2026;27(6):481–494.<br>
+  Interactive chart powered by Chart.js. Content for research and educational use.</p>
+</footer>
+</div>
+
+<script>
+const ctx = document.getElementById('prevalenceChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Post-ASAS D2M (low)', 'Post-ASAS D2M (high)', 'Post-ASAS TR (low)', 'Post-ASAS TR (high)', 'Pre-definition D2T (low)', 'Pre-definition D2T (high)'],
+    datasets: [{
+      label: 'Reported Prevalence (%)',
+      data: [2.9, 9.7, 1.7, 5.7, 20, 28],
+      backgroundColor: [
+        '#0d9488', '#14b8a6', '#0f766e', '#0d9488', '#f59e0b', '#fbbf24'
+      ],
+      borderColor: '#0f766e',
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Prevalence Ranges of D2M / TR / D2T Axial Spondyloarthritis', font: { size: 16 } },
+      tooltip: { callbacks: { label: function(context) { return context.dataset.label + ': ' + context.parsed.y + '%'; } } },
+      legend: { display: true }
+    },
+    scales: {
+      y: { beginAtZero: true, title: { display: true, text: 'Prevalence (%)' }, max: 35 },
+      x: { title: { display: true, text: 'Definition & Estimate' } }
+    }
+  }
+});
+window.addEventListener('resize', () => { /* Chart.js handles responsive redraw */ });
+</script>
+</body>
+</html>

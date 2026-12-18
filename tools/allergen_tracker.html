@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>過敏原追蹤分析器 (Allergen Tracker)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自訂捲軸與過渡效果 */
+    body {
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .accordion-content {
+      transition: max-height 0.3s ease-out, opacity 0.25s ease-out;
+      overflow: hidden;
+    }
+    .chip-checkbox:checked + label {
+      background-color: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+    .chip-label {
+      transition: all 0.15s ease-in-out;
+      user-select: none;
+    }
+    /* Toast 提示動畫 */
+    @keyframes slideDown {
+      from { transform: translate(-50%, -20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-animate {
+      animation: slideDown 0.25s ease-out forwards;
+    }
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      accent-color: #0d9488;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- 全域 Toast 訊息提示 -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between py-3 gap-3">
+        <!-- Logo 與標題 -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">過敏原追蹤分析器</h1>
+            <p class="text-[11px] text-slate-500 hidden md:block truncate">記錄過敏前 4 小時的飲食成分、環境氣候、衣物接觸與情緒狀態，自動交叉比對重複出現的疑似過敏原</p>
+          </div>
+        </div>
+
+        <!-- 本地記錄統計徽章 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+            已記錄 <strong id="header-record-count">0</strong> 筆
+          </span>
+        </div>
+      </div>
+
+      <!-- 頁籤導覽 -->
+      <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto pb-2.5 pt-0.5 -mx-1 px-1" aria-label="主導覽">
+        <button data-tab="new" class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap bg-teal-600 text-white shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>新增記錄</span>
+        </button>
+        <button data-tab="analysis" class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+          <span>交叉分析</span>
+        </button>
+        <button data-tab="history" class="nav-tab flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>歷史記錄</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區域 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== 1. 新增記錄 ==================== -->
+    <section id="tab-new" class="tab-panel space-y-5">
+      <!-- 引導提示橫幅 -->
+      <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-teal-900">回顧過敏前 4 小時內的所有接觸物</h2>
+          <p class="text-sm text-teal-800/80 mt-1">請盡量精確填寫<strong>飲食成分</strong>、<strong>環境氣候</strong>與<strong>貼身衣物</strong>。若有不記得的區塊，可勾選「跳過 / 不記得」。</p>
+        </div>
+        <button type="button" id="btn-expand-all" class="self-start sm:self-center text-xs font-medium px-3 py-1.5 rounded-lg bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 transition-colors shrink-0">
+          展開全部區塊
+        </button>
+      </div>
+
+      <form id="episode-form" class="space-y-4">
+
+        <!-- 區塊 1：基本資訊與症狀 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+            <button type="button" class="accordion-header flex-1 flex items-center justify-between text-left" data-target="acc-basic">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-semibold text-slate-900">基本資訊與症狀</h3>
+                    <span id="badge-skip-basic" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已跳過</span>
+                  </div>
+                  <p class="text-xs text-slate-500">發生時間、過敏嚴重程度與身體反應</p>
+                </div>
+              </div>
+              <svg class="acc-arrow w-5 h-5 text-slate-400 transform transition-transform rotate-180 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-slate-200 transition-colors">
+              <input type="checkbox" id="skip-basic" class="skip-toggle w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500" data-target="acc-basic" data-badge="badge-skip-basic" />
+              <span>跳過 / 不記得</span>
+            </label>
+          </div>
+          <div id="acc-basic" class="accordion-content border-t border-slate-100 px-5 py-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="episode-time" class="block text-sm font-medium text-slate-700 mb-1.5">過敏發生時間</label>
+                <input type="datetime-local" id="episode-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white" />
+              </div>
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="episode-severity" class="block text-sm font-medium text-slate-700">過敏嚴重程度</label>
+                  <span id="severity-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">中度</span>
+                </div>
+                <select id="episode-severity" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                  <option value="1">輕微（局部輕微不適，可自行緩解）</option>
+                  <option value="2" selected>中度（明顯紅腫搔癢或打噴嚏，影響日常）</option>
+                  <option value="3">嚴重（大面積過敏反應或明顯不適）</option>
+                  <option value="4">緊急（呼吸困難、腫脹，建議立即就醫）</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">出現的症狀（可複選）</label>
+              <div id="symptoms-container" class="flex flex-wrap gap-2"></div>
+              <div class="mt-3 flex gap-2">
+                <input type="text" id="custom-symptom" placeholder="其他症狀補充，例如：嘴唇發麻（按 Enter 或點新增）" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" id="btn-add-symptom" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition-colors">新增</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 2：飲食與精確成分（過去 4 小時） -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+            <button type="button" class="accordion-header flex-1 flex items-center justify-between text-left" data-target="acc-food">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-semibold text-slate-900">飲食與精確成分（過去 4 小時）</h3>
+                    <span id="badge-skip-food" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已跳過</span>
+                  </div>
+                  <p class="text-xs text-slate-500">食物飲料名稱、品牌/餐廳、精確配料與烹調方式</p>
+                </div>
+              </div>
+              <svg class="acc-arrow w-5 h-5 text-slate-400 transform transition-transform mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-slate-200 transition-colors">
+              <input type="checkbox" id="skip-food" class="skip-toggle w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500" data-target="acc-food" data-badge="badge-skip-food" />
+              <span>跳過 / 不記得</span>
+            </label>
+          </div>
+          <div id="acc-food" class="accordion-content hidden border-t border-slate-100 px-5 py-5 space-y-4">
+            <!-- 已新增的飲食條目列表 -->
+            <div id="food-items-list" class="space-y-3"></div>
+
+            <button type="button" id="btn-add-food-row" class="w-full py-2.5 rounded-xl border-2 border-dashed border-teal-300 text-teal-700 hover:bg-teal-50 text-sm font-medium flex items-center justify-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+              新增一筆食物 / 飲料記錄
+            </button>
+
+            <!-- 常見高敏成分快捷提示 -->
+            <div class="bg-teal-50/60 rounded-xl p-3.5 border border-teal-100">
+              <p class="text-xs font-medium text-teal-800 mb-2">常見高敏成分快捷鍵（點擊可快速填入最後一筆「精確配料與成分」欄位）：</p>
+              <div id="quick-ingredients" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 3：環境與氣候 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+            <button type="button" class="accordion-header flex-1 flex items-center justify-between text-left" data-target="acc-env">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-semibold text-slate-900">環境與氣候</h3>
+                    <span id="badge-skip-env" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已跳過</span>
+                  </div>
+                  <p class="text-xs text-slate-500">地點類型、城市/區域、天氣、溫濕度與氣味化學物</p>
+                </div>
+              </div>
+              <svg class="acc-arrow w-5 h-5 text-slate-400 transform transition-transform mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-slate-200 transition-colors">
+              <input type="checkbox" id="skip-env" class="skip-toggle w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500" data-target="acc-env" data-badge="badge-skip-env" />
+              <span>跳過 / 不記得</span>
+            </label>
+          </div>
+          <div id="acc-env" class="accordion-content hidden border-t border-slate-100 px-5 py-5 space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">地點類型（可複選）</label>
+              <div id="env-locations" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="env-city" class="block text-sm font-medium text-slate-700 mb-1.5">城市 / 區域</label>
+                <input type="text" id="env-city" placeholder="例如：台北市內湖區、台中市西屯區" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+              </div>
+              <div>
+                <label for="env-location-detail" class="block text-sm font-medium text-slate-700 mb-1.5">詳細場所補充</label>
+                <input type="text" id="env-location-detail" placeholder="例如：公司 3 樓會議室、百貨公司地下室" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">天氣狀況（可複選）</label>
+              <div id="env-weather" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="env-temp" class="block text-sm font-medium text-slate-700 mb-1.5">體感溫度</label>
+                <select id="env-temp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                  <option value="">不選 / 不確定</option>
+                  <option value="高溫悶熱">高溫悶熱 (&gt;30°C)</option>
+                  <option value="溫暖適宜">溫暖適宜 (20-30°C)</option>
+                  <option value="微涼">微涼 (10-20°C)</option>
+                  <option value="寒冷">寒冷 (&lt;10°C)</option>
+                </select>
+              </div>
+              <div>
+                <label for="env-humidity" class="block text-sm font-medium text-slate-700 mb-1.5">空氣濕度感受</label>
+                <select id="env-humidity" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                  <option value="">不選 / 不確定</option>
+                  <option value="乾燥">乾燥 (&lt;40%)</option>
+                  <option value="適中">適中 (40%-70%)</option>
+                  <option value="潮濕悶熱">潮濕悶熱 (&gt;70%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">室內設備（可複選）</label>
+              <div id="env-appliances" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">特殊氣味、化學物質或過敏因子（可複選）</label>
+              <div id="env-triggers" class="flex flex-wrap gap-2"></div>
+              <input type="text" id="env-trigger-custom" placeholder="其他環境氣味或接觸物（逗號分隔，如：蚊香、殺蟲劑、割草味）" class="mt-2.5 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 4：衣物與接觸物品 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+            <button type="button" class="accordion-header flex-1 flex items-center justify-between text-left" data-target="acc-contact">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center shrink-0">4</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-semibold text-slate-900">衣物與接觸物品</h3>
+                    <span id="badge-skip-contact" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已跳過</span>
+                  </div>
+                  <p class="text-xs text-slate-500">穿著材質、洗劑/柔軟精、貼身配件、護膚品、寵物與植物</p>
+                </div>
+              </div>
+              <svg class="acc-arrow w-5 h-5 text-slate-400 transform transition-transform mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-slate-200 transition-colors">
+              <input type="checkbox" id="skip-contact" class="skip-toggle w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500" data-target="acc-contact" data-badge="badge-skip-contact" />
+              <span>跳過 / 不記得</span>
+            </label>
+          </div>
+          <div id="acc-contact" class="accordion-content hidden border-t border-slate-100 px-5 py-5 space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">穿著材質（可複選）</label>
+              <div id="contact-fabrics" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label for="contact-detergent" class="block text-sm font-medium text-slate-700 mb-1.5">洗劑 / 柔軟精品牌</label>
+              <input type="text" id="contact-detergent" placeholder="例如：某品牌抗菌洗衣精、香氛柔軟精（未更換可留白）" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">貼身配件（可複選）</label>
+              <div id="contact-accessories" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">護膚 / 化妝 / 清潔用品（可複選）</label>
+              <div id="contact-products" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">寵物或植物接觸（可複選）</label>
+              <div id="contact-bio" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label for="contact-custom" class="block text-sm font-medium text-slate-700 mb-1.5">其他接觸物品或品牌成分補充</label>
+              <input type="text" id="contact-custom" placeholder="逗號分隔，如：某牌防曬乳、酒精濕紙巾、新買的耳環" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊 5：情緒與身體狀態 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+            <button type="button" class="accordion-header flex-1 flex items-center justify-between text-left" data-target="acc-mood">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center shrink-0">5</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-semibold text-slate-900">情緒與身體狀態</h3>
+                    <span id="badge-skip-mood" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">已跳過</span>
+                  </div>
+                  <p class="text-xs text-slate-500">情緒壓力等級、睡眠品質、運動流汗與用藥紀錄</p>
+                </div>
+              </div>
+              <svg class="acc-arrow w-5 h-5 text-slate-400 transform transition-transform mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg shrink-0 hover:bg-slate-200 transition-colors">
+              <input type="checkbox" id="skip-mood" class="skip-toggle w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500" data-target="acc-mood" data-badge="badge-skip-mood" />
+              <span>跳過 / 不記得</span>
+            </label>
+          </div>
+          <div id="acc-mood" class="accordion-content hidden border-t border-slate-100 px-5 py-5 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label for="mood-stress" class="block text-sm font-medium text-slate-700">情緒壓力等級 (1-5)</label>
+                  <span id="stress-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">3 級 · 普通</span>
+                </div>
+                <input type="range" id="mood-stress" min="1" max="5" step="1" value="3" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer mt-2" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <span>1 輕鬆</span>
+                  <span>2 尚可</span>
+                  <span>3 普通</span>
+                  <span>4 緊繃</span>
+                  <span>5 極高</span>
+                </div>
+              </div>
+              <div>
+                <label for="mood-sleep" class="block text-sm font-medium text-slate-700 mb-1.5">前一晚睡眠品質</label>
+                <select id="mood-sleep" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                  <option value="">不選 / 不確定</option>
+                  <option value="睡眠充足">睡眠充足（7小時以上且安穩）</option>
+                  <option value="睡眠普通">睡眠普通</option>
+                  <option value="睡眠不足/熬夜">睡眠不足 / 熬夜</option>
+                  <option value="失眠/淺眠">失眠 / 淺眠易醒</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">運動與生理狀態（可複選）</label>
+              <div id="body-states" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">近期用藥 / 保健品紀錄（可複選）</label>
+              <div id="mood-meds" class="flex flex-wrap gap-2"></div>
+              <input type="text" id="mood-meds-custom" placeholder="其他藥物或保健品名稱（逗號分隔，如：布洛芬、維他命B群）" class="mt-2.5 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 補充備註 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <label for="episode-notes" class="block text-sm font-semibold text-slate-900 mb-1.5">補充備註（選填）</label>
+          <textarea id="episode-notes" rows="3" placeholder="記錄其他任何您覺得可疑的細節、抗組織胺用藥緩解情況或醫師建議..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"></textarea>
+        </div>
+
+        <!-- 儲存與重設按鈕 -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+            儲存記錄至本地瀏覽器
+          </button>
+          <button type="button" id="btn-reset-form" class="py-3.5 px-6 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 font-medium text-sm transition-colors">
+            重設表單
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== 2. 交叉分析 ==================== -->
+    <section id="tab-analysis" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">疑似過敏原交叉分析報告</h2>
+            <p class="text-xs text-slate-500 mt-0.5">自動比對多次過敏事件，統計各維度重複出現的次數與重合率</p>
+          </div>
+          <div class="text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-center">
+            有效分析樣本：<strong id="analysis-total-count" class="text-teal-700">0</strong> 筆
+          </div>
+        </div>
+
+        <!-- 分類篩選頁籤 -->
+        <div id="analysis-filters" class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100">
+          <button data-cat="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition-colors">全部</button>
+          <button data-cat="飲食成分" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">飲食成分</button>
+          <button data-cat="環境氣候" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">環境氣候</button>
+          <button data-cat="衣物接觸" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">衣物接觸</button>
+          <button data-cat="情緒與用藥" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">情緒與用藥</button>
+        </div>
+      </div>
+
+      <!-- 動態分析結果容器 -->
+      <div id="analysis-content" class="space-y-4"></div>
+
+      <p class="text-[11px] text-slate-400 text-center pt-2">
+        免責聲明：本工具基於統計重合率提供自我追蹤與輔助排查參考，不能取代專科醫師的臨床診斷與過敏原檢測（如皮膚點刺測試或血清 IgE 檢測）。
+      </p>
+    </section>
+
+    <!-- ==================== 3. 歷史記錄 ==================== -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <!-- 頂部工具列：匯出 / 匯入 / 範例 / 清空 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">歷史過敏記錄</h2>
+          <p class="text-xs text-slate-500 mt-0.5">所有資料僅儲存於您的瀏覽器 localStorage，不外傳至任何伺服器</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-export-json" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            匯出 JSON 備份
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+            匯入 JSON 備份
+            <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+          </label>
+          <button type="button" id="btn-load-sample" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-medium transition-colors">
+            載入 3 筆範例資料
+          </button>
+          <button type="button" id="btn-clear-all" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition-colors">
+            清空所有資料
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- 確認刪除/清空 自訂對話框（不使用瀏覽器 alert/confirm） -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 id="modal-title" class="text-base font-bold text-slate-900">確認操作</h3>
+      <p id="modal-message" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">取消</button>
+        <button type="button" id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition-colors">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'allergen_tracker_records_v1';
+
+      // ==================== 預設選項字典（台灣繁體中文） ====================
+      const OPTIONS = {
+        symptoms: [
+          '蕁麻疹', '皮膚搔癢', '紅疹', '眼部紅腫', '鼻塞打噴嚏',
+          '呼吸急促', '唇舌腫脹', '腹痛腹瀉', '噁心嘔吐', '頭暈乏力'
+        ],
+        quickIngredients: [
+          '花生', '牛奶', '蝦仁', '蟹肉', '貝類', '雞蛋',
+          '堅果', '麩質', '黃豆', '芝麻', '味精', '苯甲酸鈉', '辣椒素', '酒精'
+        ],
+        locations: [
+          '室內居家', '辦公室', '戶外公園', '餐廳', '交通工具', '百貨商場', '醫療院所', '健身房'
+        ],
+        weather: [
+          '晴朗', '陰雨', '潮濕', '乾燥', '空污霾害', '風大', '換季溫差大'
+        ],
+        appliances: [
+          '冷氣/空調', '除濕機', '空氣清淨機', '電風扇', '暖氣機', '自然通風'
+        ],
+        envTriggers: [
+          '油漆', '香水', '煙霧', '清潔劑', '花粉', '塵蟎', '黴菌', '二手菸/油煙', '蚊蟲叮咬'
+        ],
+        fabrics: [
+          '純棉', '羊毛', '聚酯纖維', '尼龍', '絲質', '皮革', '乳膠', '新衣物未洗'
+        ],
+        accessories: [
+          '金屬項鍊', '手錶', '耳環', '戒指', '眼鏡架', '皮帶扣', '口罩耳帶'
+        ],
+        products: [
+          '洗面乳', '保養乳液/面霜', '防曬乳', '化妝品', '洗髮精', '沐浴乳', '香水', '酒精/消毒液', '濕紙巾'
+        ],
+        bio: [
+          '貓毛/寵物貓', '狗毛/寵物狗', '其他寵物', '花草植物接觸', '剛修剪的草皮'
+        ],
+        bodyStates: [
+          '運動流汗', '身體發熱', '感冒/不適', '生理期', '空腹', '剛洗完熱水澡'
+        ],
+        meds: [
+          '止痛藥', '抗生素', '抗組織胺', '感冒藥', '保健品'
+        ]
+      };
+
+      const SEVERITY_MAP = {
+        1: { label: '輕微', cls: 'bg-emerald-100 text-emerald-800' },
+        2: { label: '中度', cls: 'bg-amber-100 text-amber-800' },
+        3: { label: '嚴重', cls: 'bg-orange-100 text-orange-800' },
+        4: { label: '緊急', cls: 'bg-rose-100 text-rose-800' }
+      };
+
+      const STRESS_MAP = {
+        1: { label: '1 級 · 輕鬆', cls: 'bg-emerald-100 text-emerald-800' },
+        2: { label: '2 級 · 尚可', cls: 'bg-teal-100 text-teal-800' },
+        3: { label: '3 級 · 普通', cls: 'bg-amber-100 text-amber-800' },
+        4: { label: '4 級 · 緊繃', cls: 'bg-orange-100 text-orange-800' },
+        5: { label: '5 級 · 極高', cls: 'bg-rose-100 text-rose-800' }
+      };
+
+      // ==================== 工具函式 ====================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const data = raw ? JSON.parse(raw) : [];
+          return Array.isArray(data) ? data : [];
+        } catch (e) {
+          console.error('讀取 localStorage 失敗:', e);
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          updateHeaderCount();
+        } catch (e) {
+          console.error('儲存 localStorage 失敗:', e);
+          showToast('儲存失敗，瀏覽器儲存空間可能已滿', 'error');
+        }
+      }
+
+      function updateHeaderCount() {
+        const countEl = document.getElementById('header-record-count');
+        if (countEl) countEl.textContent = loadRecords().length;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-teal-600 text-white';
+        el.className = `toast-animate px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium ${colors} text-center`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 250);
+        }, 2600);
+      }
+
+      // 自訂確認對話框
+      let modalCallback = null;
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modalCallback = onConfirm;
+      }
+      function hideConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalCallback = null;
+      }
+      document.getElementById('modal-cancel').addEventListener('click', hideConfirm);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        if (modalCallback) modalCallback();
+        hideConfirm();
+      });
+
+      function getNowLocalInputValue() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
+
+      function splitTags(str) {
+        return String(str || '')
+          .split(/[,，、;；]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      // ==================== 渲染複選標籤組 ====================
+      function renderCheckboxChips(containerId, items, groupName) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = items.map((item, idx) => {
+          const id = `${groupName}-${idx}`;
+          return `
+            <div class="inline-block">
+              <input type="checkbox" id="${id}" name="${groupName}" value="${escapeHtml(item)}" class="chip-checkbox hidden" />
+              <label for="${id}" class="chip-label inline-flex items-center px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-600 cursor-pointer hover:border-teal-300">
+                ${escapeHtml(item)}
+              </label>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function getCheckedValues(groupName) {
+        return Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map(el => el.value);
+      }
+
+      // ==================== 初始化表單 UI ====================
+      function initFormUI() {
+        document.getElementById('episode-time').value = getNowLocalInputValue();
+
+        renderCheckboxChips('symptoms-container', OPTIONS.symptoms, 'symptoms');
+        renderCheckboxChips('env-locations', OPTIONS.locations, 'envLocations');
+        renderCheckboxChips('env-weather', OPTIONS.weather, 'envWeather');
+        renderCheckboxChips('env-appliances', OPTIONS.appliances, 'envAppliances');
+        renderCheckboxChips('env-triggers', OPTIONS.envTriggers, 'envTriggers');
+        renderCheckboxChips('contact-fabrics', OPTIONS.fabrics, 'contactFabrics');
+        renderCheckboxChips('contact-accessories', OPTIONS.accessories, 'contactAccessories');
+        renderCheckboxChips('contact-products', OPTIONS.products, 'contactProducts');
+        renderCheckboxChips('contact-bio', OPTIONS.bio, 'contactBio');
+        renderCheckboxChips('body-states', OPTIONS.bodyStates, 'bodyStates');
+        renderCheckboxChips('mood-meds', OPTIONS.meds, 'moodMeds');
+
+        // 常見高敏成分快捷按鈕
+        const quickContainer = document.getElementById('quick-ingredients');
+        quickContainer.innerHTML = OPTIONS.quickIngredients.map(ing => `
+          <button type="button" data-ing="${escapeHtml(ing)}" class="quick-ing-btn px-2.5 py-1 rounded-full text-xs font-medium bg-white text-teal-700 border border-teal-200 hover:bg-teal-600 hover:text-white transition-colors">
+            + ${escapeHtml(ing)}
+          </button>
+        `).join('');
+
+        quickContainer.onclick = (e) => {
+          const btn = e.target.closest('.quick-ing-btn');
+          if (!btn) return;
+          const ing = btn.dataset.ing;
+          const rows = document.querySelectorAll('.food-row');
+          if (rows.length === 0) addFoodRow();
+          const inputs = document.querySelectorAll('.food-ingredients');
+          const lastInput = inputs[inputs.length - 1];
+          const existing = lastInput.value.trim();
+          if (!existing) {
+            lastInput.value = ing;
+          } else if (!existing.includes(ing)) {
+            lastInput.value = existing + '，' + ing;
+          }
+          lastInput.focus();
+        };
+
+        // 預設新增一筆空的飲食記錄
+        document.getElementById('food-items-list').innerHTML = '';
+        addFoodRow();
+      }
+
+      // 動態新增飲食條目
+      function addFoodRow(data = {}) {
+        const list = document.getElementById('food-items-list');
+        const row = document.createElement('div');
+        row.className = 'food-row p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3';
+        row.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-teal-700">飲食項目</span>
+            <button type="button" class="btn-remove-food text-xs text-slate-400 hover:text-rose-600 transition-colors">移除</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" class="food-name px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="食物 / 飲料名稱（如：海鮮炒飯）" value="${escapeHtml(data.name || '')}" />
+            <input type="text" class="food-brand px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="品牌 / 餐廳（如：自煮、某便當店）" value="${escapeHtml(data.brand || '')}" />
+            <input type="text" class="food-method px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="烹調方式（如：油炸、清蒸、生食）" value="${escapeHtml(data.method || '')}" />
+          </div>
+          <div>
+            <input type="text" class="food-ingredients w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="精確配料與成分（以逗號分隔，如：花生、牛奶、蝦仁、麩質、味精、苯甲酸鈉）" value="${escapeHtml(data.ingredients || '')}" />
+          </div>
+        `;
+        row.querySelector('.btn-remove-food').addEventListener('click', () => {
+          row.remove();
+        });
+        list.appendChild(row);
+      }
+
+      document.getElementById('btn-add-food-row').addEventListener('click', () => addFoodRow());
+
+      // 自訂症狀新增
+      function addCustomSymptom() {
+        const input = document.getElementById('custom-symptom');
+        const val = input.value.trim();
+        if (!val) return;
+        const container = document.getElementById('symptoms-container');
+        const id = `symptoms-custom-${Date.now()}`;
+        const wrap = document.createElement('div');
+        wrap.className = 'inline-block';
+        wrap.innerHTML = `
+          <input type="checkbox" id="${id}" name="symptoms" value="${escapeHtml(val)}" checked class="chip-checkbox hidden" />
+          <label for="${id}" class="chip-label inline-flex items-center px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-slate-200 bg-white text-slate-600 cursor-pointer">
+            ${escapeHtml(val)}
+          </label>
+        `;
+        container.appendChild(wrap);
+        input.value = '';
+      }
+      document.getElementById('btn-add-symptom').addEventListener('click', addCustomSymptom);
+      document.getElementById('custom-symptom').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomSymptom();
+        }
+      });
+
+      // 過敏嚴重程度徽章連動
+      const severitySelect = document.getElementById('episode-severity');
+      const severityBadge = document.getElementById('severity-badge');
+      severitySelect.addEventListener('change', () => {
+        const info = SEVERITY_MAP[severitySelect.value] || SEVERITY_MAP[2];
+        severityBadge.textContent = info.label;
+        severityBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${info.cls}`;
+      });
+
+      // 情緒壓力等級滑桿連動
+      const stressInput = document.getElementById('mood-stress');
+      const stressBadge = document.getElementById('stress-badge');
+      stressInput.addEventListener('input', () => {
+        const info = STRESS_MAP[stressInput.value] || STRESS_MAP[3];
+        stressBadge.textContent = info.label;
+        stressBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${info.cls}`;
+      });
+
+      // 跳過 / 不記得 開關：勾選後自動折疊並標記已跳過
+      document.querySelectorAll('.skip-toggle').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const target = document.getElementById(chk.dataset.target);
+          const badge = document.getElementById(chk.dataset.badge);
+          const card = chk.closest('.bg-white');
+          const arrow = card.querySelector('.acc-arrow');
+          if (chk.checked) {
+            target.classList.add('hidden');
+            badge.classList.remove('hidden');
+            arrow.classList.remove('rotate-180');
+          } else {
+            badge.classList.add('hidden');
+          }
+        });
+      });
+
+      // 手風琴折疊邏輯
+      document.querySelectorAll('.accordion-header').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.target;
+          const content = document.getElementById(targetId);
+          const arrow = btn.querySelector('.acc-arrow');
+          const isHidden = content.classList.contains('hidden');
+          if (isHidden) {
+            content.classList.remove('hidden');
+            arrow.classList.add('rotate-180');
+          } else {
+            content.classList.add('hidden');
+            arrow.classList.remove('rotate-180');
+          }
+        });
+      });
+
+      // 展開全部 / 折疊其他
+      let allExpanded = false;
+      document.getElementById('btn-expand-all').addEventListener('click', (e) => {
+        allExpanded = !allExpanded;
+        document.querySelectorAll('.accordion-header').forEach(btn => {
+          const content = document.getElementById(btn.dataset.target);
+          const arrow = btn.querySelector('.acc-arrow');
+          if (allExpanded) {
+            content.classList.remove('hidden');
+            arrow.classList.add('rotate-180');
+          } else if (btn.dataset.target !== 'acc-basic') {
+            content.classList.add('hidden');
+            arrow.classList.remove('rotate-180');
+          }
+        });
+        e.target.textContent = allExpanded ? '折疊其他區塊' : '展開全部區塊';
+      });
+
+      // ==================== 表單提交與儲存 ====================
+      document.getElementById('episode-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const skipBasic = document.getElementById('skip-basic').checked;
+        const skipFood = document.getElementById('skip-food').checked;
+        const skipEnv = document.getElementById('skip-env').checked;
+        const skipContact = document.getElementById('skip-contact').checked;
+        const skipMood = document.getElementById('skip-mood').checked;
+
+        // 收集飲食記錄
+        const foods = [];
+        if (!skipFood) {
+          document.querySelectorAll('.food-row').forEach(row => {
+            const name = row.querySelector('.food-name').value.trim();
+            const brand = row.querySelector('.food-brand').value.trim();
+            const method = row.querySelector('.food-method').value.trim();
+            const ingredientsRaw = row.querySelector('.food-ingredients').value.trim();
+            if (name || ingredientsRaw) {
+              foods.push({
+                name: name || '未命名食物',
+                brand,
+                method,
+                ingredients: splitTags(ingredientsRaw)
+              });
+            }
+          });
+        }
+
+        const record = {
+          id: 'ep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: skipBasic ? getNowLocalInputValue() : (document.getElementById('episode-time').value || getNowLocalInputValue()),
+          severity: skipBasic ? 1 : (parseInt(document.getElementById('episode-severity').value, 10) || 2),
+          symptoms: skipBasic ? [] : getCheckedValues('symptoms'),
+          skipped: { basic: skipBasic, food: skipFood, env: skipEnv, contact: skipContact, mood: skipMood },
+          foods,
+          env: skipEnv ? {} : {
+            locations: getCheckedValues('envLocations'),
+            city: document.getElementById('env-city').value.trim(),
+            locationDetail: document.getElementById('env-location-detail').value.trim(),
+            weather: getCheckedValues('envWeather'),
+            temp: document.getElementById('env-temp').value,
+            humidity: document.getElementById('env-humidity').value,
+            appliances: getCheckedValues('envAppliances'),
+            triggers: [
+              ...getCheckedValues('envTriggers'),
+              ...splitTags(document.getElementById('env-trigger-custom').value)
+            ]
+          },
+          contact: skipContact ? {} : {
+            fabrics: getCheckedValues('contactFabrics'),
+            detergent: document.getElementById('contact-detergent').value.trim(),
+            accessories: getCheckedValues('contactAccessories'),
+            products: getCheckedValues('contactProducts'),
+            bio: getCheckedValues('contactBio'),
+            custom: splitTags(document.getElementById('contact-custom').value)
+          },
+          mood: skipMood ? {} : {
+            stress: parseInt(document.getElementById('mood-stress').value, 10) || 3,
+            sleep: document.getElementById('mood-sleep').value,
+            body: getCheckedValues('bodyStates'),
+            meds: [
+              ...getCheckedValues('moodMeds'),
+              ...splitTags(document.getElementById('mood-meds-custom').value)
+            ]
+          },
+          notes: document.getElementById('episode-notes').value.trim(),
+          createdAt: new Date().toISOString()
+        };
+
+        const records = loadRecords();
+        records.unshift(record);
+        saveRecords(records);
+
+        showToast('記錄已儲存至瀏覽器本地空間！');
+        resetForm();
+
+        if (records.length >= 2) {
+          switchTab('analysis');
+        } else {
+          switchTab('history');
+        }
+      });
+
+      function resetForm() {
+        document.getElementById('episode-form').reset();
+        document.getElementById('episode-time').value = getNowLocalInputValue();
+        severitySelect.value = '2';
+        severityBadge.textContent = SEVERITY_MAP[2].label;
+        severityBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${SEVERITY_MAP[2].cls}`;
+        stressInput.value = '3';
+        stressBadge.textContent = STRESS_MAP[3].label;
+        stressBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${STRESS_MAP[3].cls}`;
+        document.querySelectorAll('.skip-toggle').forEach(chk => {
+          chk.checked = false;
+          document.getElementById(chk.dataset.badge).classList.add('hidden');
+        });
+        initFormUI();
+      }
+      document.getElementById('btn-reset-form').addEventListener('click', resetForm);
+
+      // ==================== 頁籤切換 ====================
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          if (btn.dataset.tab === tabName) {
+            btn.classList.add('bg-teal-600', 'text-white', 'shadow-sm');
+            btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            btn.classList.remove('bg-teal-600', 'text-white', 'shadow-sm');
+            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+
+        if (tabName === 'analysis') renderAnalysis();
+        if (tabName === 'history') renderHistory();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ==================== 交叉分析 ====================
+      let currentAnalysisFilter = 'all';
+
+      document.getElementById('analysis-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        currentAnalysisFilter = btn.dataset.cat;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white transition-colors';
+        renderAnalysis();
+      });
+
+      function extractFactorsFromRecord(rec) {
+        const set = new Map();
+        const add = (cat, name) => {
+          const clean = String(name || '').trim();
+          if (!clean) return;
+          const key = `${cat}||${clean}`;
+          if (!set.has(key)) set.set(key, { cat, name: clean });
+        };
+
+        if (!rec.skipped?.food && Array.isArray(rec.foods)) {
+          rec.foods.forEach(f => {
+            if (Array.isArray(f.ingredients) && f.ingredients.length > 0) {
+              f.ingredients.forEach(ing => add('飲食成分', ing));
+            } else if (f.name) {
+              add('飲食成分', f.name);
+            }
+            if (f.method) add('飲食成分', `烹調：${f.method}`);
+          });
+        }
+
+        if (!rec.skipped?.env && rec.env) {
+          (rec.env.locations || []).forEach(v => add('環境氣候', `地點：${v}`));
+          if (rec.env.city) add('環境氣候', `區域：${rec.env.city}`);
+          (rec.env.weather || []).forEach(v => add('環境氣候', `天氣：${v}`));
+          if (rec.env.temp) add('環境氣候', `溫度：${rec.env.temp}`);
+          if (rec.env.humidity) add('環境氣候', `濕度：${rec.env.humidity}`);
+          (rec.env.appliances || []).forEach(v => add('環境氣候', v));
+          (rec.env.triggers || []).forEach(v => add('環境氣候', v));
+        }
+
+        if (!rec.skipped?.contact && rec.contact) {
+          (rec.contact.fabrics || []).forEach(v => add('衣物接觸', v));
+          if (rec.contact.detergent) add('衣物接觸', `洗劑：${rec.contact.detergent}`);
+          (rec.contact.accessories || []).forEach(v => add('衣物接觸', v));
+          (rec.contact.products || []).forEach(v => add('衣物接觸', v));
+          (rec.contact.bio || []).forEach(v => add('衣物接觸', v));
+          (rec.contact.custom || []).forEach(v => add('衣物接觸', v));
+        }
+
+        if (!rec.skipped?.mood && rec.mood) {
+          if (rec.mood.stress >= 4) add('情緒與用藥', `高壓力 (${rec.mood.stress}級)`);
+          if (rec.mood.sleep) add('情緒與用藥', rec.mood.sleep);
+          (rec.mood.body || []).forEach(v => add('情緒與用藥', v));
+          (rec.mood.meds || []).forEach(v => add('情緒與用藥', v));
+        }
+
+        return Array.from(set.values());
+      }
+
+      function renderAnalysis() {
+        const records = loadRecords();
+        const total = records.length;
+        document.getElementById('analysis-total-count').textContent = total;
+        const container = document.getElementById('analysis-content');
+
+        if (total < 2) {
+          const singleHtml = total === 1 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 mt-4">
+              <h4 class="text-sm font-semibold text-slate-800 mb-3">目前唯一記錄中的接觸物清單：</h4>
+              <div class="flex flex-wrap gap-2">
+                ${extractFactorsFromRecord(records[0]).map(f => `
+                  <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700 border border-slate-200">
+                    <span class="text-slate-400 mr-1">${escapeHtml(f.cat)}</span>${escapeHtml(f.name)}
+                  </span>
+                `).join('') || '<span class="text-xs text-slate-400">暫無有效接觸物標籤</span>'}
+              </div>
+            </div>
+          ` : '';
+
+          container.innerHTML = `
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-6 text-center space-y-2">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+              </div>
+              <h3 class="text-base font-bold text-teal-900">目前僅有 ${total} 筆記錄</h3>
+              <p class="text-sm text-teal-800/80">至少需要 2 筆記錄才能進行交叉比對分析，找出重複出現的疑似過敏原。</p>
+              <div class="pt-2 flex flex-wrap justify-center gap-2">
+                <button type="button" id="btn-goto-add" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 transition-colors">
+                  前往新增記錄
+                </button>
+                <button type="button" id="btn-goto-sample" class="px-4 py-2 rounded-xl bg-white text-teal-700 border border-teal-300 text-xs font-semibold hover:bg-teal-100 transition-colors">
+                  載入 3 筆範例資料
+                </button>
+              </div>
+            </div>
+            ${singleHtml}
+          `;
+          document.getElementById('btn-goto-add').addEventListener('click', () => switchTab('new'));
+          document.getElementById('btn-goto-sample').addEventListener('click', loadSampleData);
+          return;
+        }
+
+        const statsMap = new Map();
+        records.forEach(rec => {
+          extractFactorsFromRecord(rec).forEach(f => {
+            const key = `${f.cat}||${f.name}`;
+            if (!statsMap.has(key)) statsMap.set(key, { cat: f.cat, name: f.name, count: 0 });
+            statsMap.get(key).count += 1;
+          });
+        });
+
+        let list = Array.from(statsMap.values())
+          .map(item => ({ ...item, rate: Math.round((item.count / total) * 100) }))
+          .filter(item => currentAnalysisFilter === 'all' || item.cat === currentAnalysisFilter)
+          .sort((a, b) => b.rate - a.rate || b.count - a.count);
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">此分類下暫無可分析的接觸物資料。</div>`;
+          return;
+        }
+
+        const highSuspects = list.filter(i => i.rate >= 75 && i.count >= 2);
+        const summaryHtml = highSuspects.length > 0 ? `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">高疑似</span>
+              <h3 class="text-sm font-bold text-rose-900">發現 ${highSuspects.length} 項高度重複出現的疑似過敏原 (重合率 ≥ 75%)</h3>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${highSuspects.map(i => `
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-rose-700 border border-rose-200 shadow-xs">
+                  ${escapeHtml(i.name)} · ${i.count}/${total}筆 (${i.rate}%)
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        const barsHtml = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100">
+            ${list.map(item => {
+              let barColor = 'bg-sky-500';
+              let badgeCls = 'bg-sky-50 text-sky-700 border-sky-200';
+              let levelText = '低疑似';
+              if (item.rate >= 75 && item.count >= 2) {
+                barColor = 'bg-rose-500';
+                badgeCls = 'bg-rose-50 text-rose-700 border-rose-200';
+                levelText = '高疑似';
+              } else if (item.rate >= 50 && item.count >= 2) {
+                barColor = 'bg-amber-500';
+                badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
+                levelText = '中度疑似';
+              }
+
+              return `
+                <div class="p-4 space-y-2 hover:bg-slate-50/70 transition-colors">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">${escapeHtml(item.cat)}</span>
+                      <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs font-medium text-slate-500">${item.count} / ${total} 筆</span>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${levelText} ${item.rate}%</span>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div class="${barColor} h-2.5 rounded-full transition-all duration-500" style="width: ${item.rate}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        container.innerHTML = summaryHtml + barsHtml;
+      }
+
+      // ==================== 歷史記錄渲染 ====================
+      function renderHistory() {
+        const records = loadRecords();
+        const container = document.getElementById('history-list');
+
+        if (records.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+              <p class="text-slate-500 text-sm">目前還沒有任何過敏記錄。</p>
+              <button type="button" id="btn-empty-add" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors">立即新增第一筆記錄</button>
+            </div>
+          `;
+          document.getElementById('btn-empty-add').addEventListener('click', () => switchTab('new'));
+          return;
+        }
+
+        container.innerHTML = records.map(rec => {
+          const sev = SEVERITY_MAP[rec.severity] || SEVERITY_MAP[2];
+          const timeDisplay = (rec.timestamp || '').replace('T', ' ');
+          const symptomsHtml = (rec.symptoms || []).map(s => `<span class="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">${escapeHtml(s)}</span>`).join('') || '<span class="text-xs text-slate-400">未記錄症狀</span>';
+
+          const foodSummary = rec.skipped?.food
+            ? '飲食已跳過'
+            : (rec.foods || []).map(f => f.name).join('、') || '無飲食記錄';
+          const envSummary = rec.skipped?.env
+            ? '環境已跳過'
+            : [rec.env?.city, ...(rec.env?.locations || [])].filter(Boolean).join(' · ') || '無環境摘要';
+
+          const foodDetail = rec.skipped?.food
+            ? '<span class="text-xs text-slate-400">已跳過 / 不記得</span>'
+            : (rec.foods || []).map(f => `
+                <div class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <strong>${escapeHtml(f.name)}</strong>
+                  ${f.brand ? `<span class="text-slate-400 ml-1">· ${escapeHtml(f.brand)}</span>` : ''}
+                  ${f.method ? `<span class="text-slate-400 ml-1">(${escapeHtml(f.method)})</span>` : ''}
+                  <div class="text-slate-600 mt-1">成分：${(f.ingredients || []).length ? f.ingredients.map(escapeHtml).join('、') : '未填寫'}</div>
+                </div>
+              `).join('') || '<span class="text-xs text-slate-400">無飲食記錄</span>';
+
+          const envItems = [];
+          if (!rec.skipped?.env && rec.env) {
+            if (rec.env.locations?.length) envItems.push('地點：' + rec.env.locations.join('、'));
+            if (rec.env.city) envItems.push('城市/區域：' + rec.env.city);
+            if (rec.env.locationDetail) envItems.push('補充：' + rec.env.locationDetail);
+            if (rec.env.weather?.length) envItems.push('天氣：' + rec.env.weather.join('、'));
+            if (rec.env.temp) envItems.push('溫度：' + rec.env.temp);
+            if (rec.env.humidity) envItems.push('濕度：' + rec.env.humidity);
+            if (rec.env.appliances?.length) envItems.push('設備：' + rec.env.appliances.join('、'));
+            if (rec.env.triggers?.length) envItems.push('氣味/化學物：' + rec.env.triggers.join('、'));
+          }
+
+          const contactItems = [];
+          if (!rec.skipped?.contact && rec.contact) {
+            if (rec.contact.fabrics?.length) contactItems.push('材質：' + rec.contact.fabrics.join('、'));
+            if (rec.contact.detergent) contactItems.push('洗劑/柔軟精：' + rec.contact.detergent);
+            if (rec.contact.accessories?.length) contactItems.push('配件：' + rec.contact.accessories.join('、'));
+            if (rec.contact.products?.length) contactItems.push('用品：' + rec.contact.products.join('、'));
+            if (rec.contact.bio?.length) contactItems.push('寵物/植物：' + rec.contact.bio.join('、'));
+            if (rec.contact.custom?.length) contactItems.push('補充：' + rec.contact.custom.join('、'));
+          }
+
+          const moodItems = [];
+          if (!rec.skipped?.mood && rec.mood) {
+            if (rec.mood.stress) moodItems.push(`壓力：${rec.mood.stress} 級`);
+            if (rec.mood.sleep) moodItems.push('睡眠：' + rec.mood.sleep);
+            if (rec.mood.body?.length) moodItems.push('生理狀態：' + rec.mood.body.join('、'));
+            if (rec.mood.meds?.length) moodItems.push('用藥/保健品：' + rec.mood.meds.join('、'));
+          }
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer history-toggle hover:bg-slate-50 transition-colors">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-slate-900">${escapeHtml(timeDisplay)}</span>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${sev.cls}">${sev.label}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">${symptomsHtml}</div>
+                  <p class="text-xs text-slate-500 truncate">飲食：${escapeHtml(foodSummary)} ｜ 環境：${escapeHtml(envSummary)}</p>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                  <button type="button" data-id="${rec.id}" class="btn-delete-record text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">刪除</button>
+                  <span class="text-xs text-teal-600 font-medium px-2 py-1">詳細 ▾</span>
+                </div>
+              </div>
+
+              <div class="history-detail hidden border-t border-slate-100 px-4 py-4 space-y-3 bg-white text-sm">
+                <div>
+                  <h4 class="text-xs font-semibold text-slate-500 mb-1.5">飲食與精確成分</h4>
+                  <div class="space-y-1.5">${foodDetail}</div>
+                </div>
+                <div>
+                  <h4 class="text-xs font-semibold text-slate-500 mb-1">環境與氣候</h4>
+                  <p class="text-xs text-slate-700">${rec.skipped?.env ? '已跳過 / 不記得' : (envItems.map(escapeHtml).join(' ｜ ') || '未填寫')}</p>
+                </div>
+                <div>
+                  <h4 class="text-xs font-semibold text-slate-500 mb-1">衣物與接觸物品</h4>
+                  <p class="text-xs text-slate-700">${rec.skipped?.contact ? '已跳過 / 不記得' : (contactItems.map(escapeHtml).join(' ｜ ') || '未填寫')}</p>
+                </div>
+                <div>
+                  <h4 class="text-xs font-semibold text-slate-500 mb-1">情緒與身體狀態</h4>
+                  <p class="text-xs text-slate-700">${rec.skipped?.mood ? '已跳過 / 不記得' : (moodItems.map(escapeHtml).join(' ｜ ') || '未填寫')}</p>
+                </div>
+                ${rec.notes ? `
+                  <div>
+                    <h4 class="text-xs font-semibold text-slate-500 mb-1">備註</h4>
+                    <p class="text-xs text-slate-700 bg-amber-50/60 p-2 rounded-lg border border-amber-100">${escapeHtml(rec.notes)}</p>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.history-toggle').forEach(header => {
+          header.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-delete-record')) return;
+            header.nextElementSibling.classList.toggle('hidden');
+          });
+        });
+
+        container.querySelectorAll('.btn-delete-record').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            showConfirm('刪除過敏記錄', '確定要刪除這筆記錄嗎？刪除後將無法復原。', () => {
+              saveRecords(loadRecords().filter(r => r.id !== id));
+              renderHistory();
+              showToast('已刪除該筆記錄', 'info');
+            });
+          });
+        });
+      }
+
+      // ==================== 資料匯出 / 匯入 / 範例資料 / 清空 ====================
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const records = loadRecords();
+        if (records.length === 0) {
+          showToast('目前沒有記錄可匯出', 'info');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `allergen-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON 備份檔已開始下載');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (!Array.isArray(imported)) throw new Error('格式錯誤');
+            const current = loadRecords();
+            const existingIds = new Set(current.map(r => r.id));
+            let addedCount = 0;
+            imported.forEach(item => {
+              if (item && item.id && !existingIds.has(item.id)) {
+                current.push(item);
+                existingIds.add(item.id);
+                addedCount++;
+              }
+            });
+            current.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+            saveRecords(current);
+            showToast(`成功匯入 ${addedCount} 筆新記錄`);
+            renderHistory();
+          } catch (err) {
+            showToast('匯入失敗：請確認選擇的是有效的 JSON 備份檔', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      function loadSampleData() {
+        const samples = [
+          {
+            id: 'sample_tw_1',
+            timestamp: '2026-12-10T19:30',
+            severity: 2,
+            symptoms: ['蕁麻疹', '皮膚搔癢'],
+            skipped: { basic: false, food: false, env: false, contact: false, mood: false },
+            foods: [
+              { name: '海鮮炒飯', brand: '公司附近熱炒店', method: '大火快炒', ingredients: ['蝦仁', '雞蛋', '味精', '花生油'] },
+              { name: '鮮奶茶', brand: '手搖飲店', method: '冷飲', ingredients: ['牛奶'] }
+            ],
+            env: { locations: ['餐廳', '室內居家'], city: '台北市內湖區', locationDetail: '', weather: ['陰雨', '換季溫差大'], temp: '微涼', humidity: '潮濕悶熱', appliances: ['冷氣/空調', '除濕機'], triggers: ['油煙'] },
+            contact: { fabrics: ['聚酯纖維'], detergent: '一般洗衣精', accessories: ['手錶'], products: ['香水'], bio: [], custom: [] },
+            mood: { stress: 4, sleep: '睡眠不足/熬夜', body: ['運動流汗'], meds: [] },
+            notes: '範例記錄 1：吃完海鮮炒飯約一小時後手臂出現蕁麻疹。'
+          },
+          {
+            id: 'sample_tw_2',
+            timestamp: '2026-12-14T20:15',
+            severity: 3,
+            symptoms: ['蕁麻疹', '皮膚搔癢', '鼻塞打噴嚏'],
+            skipped: { basic: false, food: false, env: false, contact: false, mood: false },
+            foods: [
+              { name: '酸辣蝦仁湯', brand: '外送平台', method: '水煮', ingredients: ['蝦仁', '辣椒素', '味精'] }
+            ],
+            env: { locations: ['室內居家'], city: '台北市內湖區', locationDetail: '客廳', weather: ['陰雨', '潮濕'], temp: '微涼', humidity: '潮濕悶熱', appliances: ['除濕機'], triggers: ['塵蟎'] },
+            contact: { fabrics: ['純棉'], detergent: '一般洗衣精', accessories: [], products: ['沐浴乳'], bio: [], custom: [] },
+            mood: { stress: 2, sleep: '睡眠普通', body: [], meds: ['保健品'] },
+            notes: '範例記錄 2：喝完蝦仁湯後很快開始發癢。'
+          },
+          {
+            id: 'sample_tw_3',
+            timestamp: '2026-12-17T13:10',
+            severity: 1,
+            symptoms: ['皮膚搔癢', '眼部紅腫'],
+            skipped: { basic: false, food: false, env: false, contact: true, mood: false },
+            foods: [
+              { name: '鮮蝦雲吞麵', brand: '港式麵館', method: '水煮', ingredients: ['蝦仁', '麩質', '味精'] }
+            ],
+            env: { locations: ['餐廳', '辦公室'], city: '台北市信義區', locationDetail: '', weather: ['晴朗'], temp: '溫暖適宜', humidity: '適中', appliances: ['冷氣/空調', '空氣清淨機'], triggers: [] },
+            contact: {},
+            mood: { stress: 4, sleep: '睡眠充足', body: [], meds: [] },
+            notes: '範例記錄 3：中午吃雲吞麵後眼皮微腫、脖子輕微發癢。'
+          }
+        ];
+
+        const current = loadRecords();
+        const existingIds = new Set(current.map(r => r.id));
+        let added = 0;
+        samples.forEach(s => {
+          if (!existingIds.has(s.id)) {
+            current.push(s);
+            added++;
+          }
+        });
+        current.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+        saveRecords(current);
+        showToast(added > 0 ? `已載入 ${added} 筆範例資料` : '範例資料已存在');
+        switchTab('analysis');
+      }
+
+      document.getElementById('btn-load-sample').addEventListener('click', loadSampleData);
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        showConfirm('清空所有資料', '確定要清空瀏覽器本地儲存的全部過敏記錄嗎？建議先匯出 JSON 備份。', () => {
+          saveRecords([]);
+          showToast('已清空所有本地資料', 'info');
+          renderAnalysis();
+          renderHistory();
+        });
+      });
+
+      // ==================== 啟動初始化 ====================
+      initFormUI();
+      updateHeaderCount();
+    })();
+  </script>
+</body>
+</html>

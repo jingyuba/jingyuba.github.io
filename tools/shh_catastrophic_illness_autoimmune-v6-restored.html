@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雙和醫院重大傷病申請工具（全身性自體免疫症候群）</title>
+  <style>
+    :root {
+      --primary: #1a5276;
+      --primary-light: #eaf2f8;
+      --accent: #1e8449;
+      --accent-light: #eafaf1;
+      --warn: #b7950b;
+      --warn-light: #fef9e7;
+      --danger: #922b21;
+      --border: #d5dbdb;
+      --text: #1c2833;
+      --muted: #566573;
+      --bg: #f4f6f7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Screen UI */
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .app-header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .app-header .sub {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .step-btn {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .step-btn .step-num {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .step-btn .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .step-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .step-btn.active .step-num,
+    .step-btn.active .step-title {
+      color: var(--primary);
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      display: none;
+    }
+    .card.active { display: block; }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 18px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      padding: 9px 11px;
+      border: 1px solid #bfc9ca;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 100%;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .radio-row label {
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .status-ok {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: #a9dfbf;
+    }
+    .status-warn {
+      background: var(--warn-light);
+      color: #7d6608;
+      border-color: #f9e79f;
+    }
+    .status-info {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #aed6f1;
+    }
+
+    /* Criteria list */
+    .criteria-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fdfefe;
+    }
+    .criteria-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .criteria-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+    .criteria-note {
+      margin-top: 8px;
+      margin-left: 28px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #eaf2f8;
+      color: var(--primary);
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    /* Docs table */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      vertical-align: middle;
+    }
+    .doc-table th {
+      background: var(--primary-light);
+      color: var(--primary);
+      text-align: left;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: #fff; color: var(--danger); border: 1px solid var(--danger); padding: 4px 8px; font-size: 12px; }
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Print Area (Hidden on screen until preview step, always visible when printing) */
+    #print-area {
+      display: none;
+    }
+    #step-4.active #print-preview-wrapper {
+      display: block;
+    }
+
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 0 auto 24px;
+      padding: 10mm 12mm;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      color: #000;
+      font-family: "DFKai-SB", "BiauKai", "Microsoft JhengHei", "PMingLiU", serif;
+      position: relative;
+    }
+
+    /* Page 1: Shuang Ho Hospital Form */
+    .shh-title-top {
+      text-align: center;
+      font-size: 18pt;
+      font-weight: bold;
+      text-decoration: underline;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .shh-subtitle {
+      text-align: center;
+      font-size: 17pt;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin-bottom: 2px;
+    }
+    .shh-code {
+      text-align: right;
+      font-size: 9pt;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+    .form-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      font-size: 10.5pt;
+      table-layout: fixed;
+    }
+    .form-table td, .form-table th {
+      border: 1px solid #000;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+    .lbl {
+      text-align: center;
+      font-weight: normal;
+    }
+    .val {
+      font-weight: bold;
+      font-family: "Microsoft JhengHei", sans-serif;
+      font-size: 10.5pt;
+    }
+    .stamp-watermark {
+      color: #aaa;
+      font-size: 18pt;
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-align: center;
+      opacity: 0.55;
+    }
+    .shh-section-divider {
+      text-align: center;
+      font-size: 16pt;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 10px 0 6px;
+    }
+    .note-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 9.2pt;
+      line-height: 1.45;
+    }
+
+    /* Page 2 & 3 Styling */
+    .doc-page-title {
+      text-align: center;
+      font-size: 16pt;
+      font-weight: bold;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .info-bar {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10.5pt;
+      table-layout: fixed;
+    }
+    .info-bar td {
+      border: 1px solid #000;
+      padding: 5px 7px;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      table-layout: fixed;
+    }
+    .a4-page {
+      height: 297mm;
+      max-height: 297mm;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .fit-box {
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .fit-inline {
+      display: inline-block;
+      max-width: 100%;
+      vertical-align: middle;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #000;
+      padding: 7px 8px;
+      vertical-align: top;
+    }
+    .print-table th {
+      background: #f0f0f0;
+      text-align: center;
+    }
+    .checkbox-box {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1px solid #000;
+      text-align: center;
+      line-height: 11px;
+      font-size: 10px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    .footer-sign {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5pt;
+    }
+
+    /* Print rules */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      body {
+        background: #fff;
+        margin: 0;
+        padding: 0;
+      }
+      .app-header, .stepper, .card, .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+      .a4-page {
+        margin: 0;
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        break-after: page;
+        padding: 10mm 12mm;
+      }
+      #pdf-page-1 {
+        padding-top: 0mm;
+        margin-top: -10mm;
+      }
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div>
+      <h1>重大傷病申請表單產生器（全身性自體免疫症候群）</h1>
+      <div class="sub">衛生福利部雙和醫院（醫院代號：1331040513）｜ 2023 年版 ICD-10-CM ｜ 離線單機版</div>
+    </div>
+    <button class="btn btn-accent" onclick="goStep(4)">預覽 / 產出 3 張 A4 PDF</button>
+  </header>
+
+  <div class="container">
+    <nav class="stepper no-print">
+      <button class="step-btn active" id="nav-1" onclick="goStep(1)">
+        <div class="step-num">PAGE 1</div>
+        <div class="step-title">基本資料與疾病選擇</div>
+      </button>
+      <button class="step-btn" id="nav-2" onclick="goStep(2)">
+        <div class="step-num">PAGE 2</div>
+        <div class="step-title">診斷標準 (Criteria)</div>
+      </button>
+      <button class="step-btn" id="nav-3" onclick="goStep(3)">
+        <div class="step-num">PAGE 3</div>
+        <div class="step-title">檢附文件與病歷清單</div>
+      </button>
+      <button class="step-btn" id="nav-4" onclick="goStep(4)">
+        <div class="step-num">OUTPUT</div>
+        <div class="step-title">預覽與列印 3 張 A4</div>
+      </button>
+    </nav>
+
+    <!-- PAGE 1 -->
+    <section class="card active" id="step-1">
+      <h2>Page 1：輸入基本資料與預計申請的重大傷病 ICD-10</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="mrn">病歷號 *</label>
+          <input type="text" id="mrn" placeholder="例如：1234567" />
+        </div>
+        <div class="form-group">
+          <label for="patientName">姓名 *</label>
+          <input type="text" id="patientName" placeholder="請輸入病患姓名" />
+        </div>
+        <div class="form-group">
+          <label>性別</label>
+          <div class="radio-row">
+            <label><input type="radio" name="gender" value="男" checked /> 男</label>
+            <label><input type="radio" name="gender" value="女" /> 女</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="dob">出生日期</label>
+          <input type="date" id="dob" />
+        </div>
+        <div class="form-group">
+          <label for="idNumber">身分證號 / 居留證號</label>
+          <input type="text" id="idNumber" placeholder="例如：A123456789" />
+        </div>
+        <div class="form-group">
+          <label for="issueDate">開立日期</label>
+          <input type="date" id="issueDate" />
+        </div>
+        <div class="form-group">
+          <label>申請類別</label>
+          <div class="radio-row">
+            <label><input type="radio" name="applyType" value="新申請" checked /> 新申請</label>
+            <label><input type="radio" name="applyType" value="換發" /> 換發</label>
+            <label><input type="radio" name="applyType" value="申復" /> 申復</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="phoneMobile">聯絡電話（手機）</label>
+          <input type="tel" id="phoneMobile" placeholder="選填" />
+        </div>
+        <div class="form-group">
+          <label for="phoneHome">聯絡電話（市話）</label>
+          <input type="tel" id="phoneHome" placeholder="選填" />
+        </div>
+        <div class="form-group full">
+          <label for="address">聯絡地址</label>
+          <input type="text" id="address" placeholder="選填" />
+        </div>
+        <div class="form-group full">
+          <label for="email">電子郵件信箱</label>
+          <input type="email" id="email" placeholder="選填" />
+        </div>
+
+        <div class="form-group full">
+          <label for="diseaseSelect">預計申請之重大傷病（五、需終身治療之全身性自體免疫症候群）*</label>
+          <select id="diseaseSelect" onchange="onDiseaseChange()"></select>
+        </div>
+
+        <div class="form-group" id="icdSubGroup">
+          <label for="icdCodeSelect">細項 ICD-10-CM 代碼</label>
+          <select id="icdCodeSelect" onchange="syncCustomIcd()"></select>
+        </div>
+        <div class="form-group">
+          <label for="icdCodeInput">套印之 ICD-10-CM 代碼（可手動微調）</label>
+          <input type="text" id="icdCodeInput" />
+        </div>
+        <div class="form-group full">
+          <label for="diagnosisNameZh">套印之中文診斷病名（可手動微調）</label>
+          <input type="text" id="diagnosisNameZh" />
+        </div>
+      </div>
+
+      <div id="diseaseStatusBox" class="status-banner status-info" style="margin-top:16px;"></div>
+
+      <div class="nav-actions">
+        <div></div>
+        <button class="btn btn-primary" onclick="goStep(2)">下一步：診斷標準 →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="card" id="step-2">
+      <h2 id="criteriaTitle">Page 2：輸入或勾選診斷標準 (Criteria)</h2>
+      <div id="ssEligibilityBox" style="display:none; border:1.5px solid #1a5276; background:#eaf2f8; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:14px; font-weight:700; color:#1a5276;">
+          <input type="checkbox" id="ssInclusionCb" onchange="updateCriteriaStatus()" style="width:18px; height:18px; margin-top:2px;" />
+          <span id="ssInclusionText"></span>
+        </label>
+        <div id="ssExclusionText" style="margin-top:8px; margin-left:28px; font-size:12.5px; color:#566573; line-height:1.45;"></div>
+        <div style="margin-top:8px; margin-left:28px;">
+          <input type="text" id="ssEligibilityNote" placeholder="症狀持續時間 / ESSDAI 領域 / 排除條件確認說明（選填）" />
+        </div>
+      </div>
+      <div id="sleEntryBox" style="display:none; border:1.5px solid #1a5276; background:#eaf2f8; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:14px; font-weight:700; color:#1a5276;">
+          <input type="checkbox" id="sleAnaEntryCb" onchange="updateCriteriaStatus()" style="width:18px; height:18px; margin-top:2px;" />
+          <span>必要進入標準（Entry criterion）：曾檢出 ANA 效價 ≥ 1:80（HEp-2 細胞）或等效陽性檢測</span>
+        </label>
+        <div style="margin-top:8px; margin-left:28px;">
+          <input type="text" id="sleAnaEntryNote" placeholder="ANA 效價 / 檢驗方法 / 日期（選填）" />
+        </div>
+      </div>
+      <div id="criteriaRefBox" class="status-banner status-info" style="font-weight:normal;">
+        <div><strong>文獻依據（Vancouver style）：</strong><span id="criteriaRefText"></span></div>
+        <div style="font-size:12px; margin-top:6px; color:#1a5276;">
+          <strong>⚠️ 維護提醒：</strong>未來若進行診斷標準更新，請務必同步更新對應之 Vancouver 風格文獻引用（Citation）與標準版本說明。
+        </div>
+      </div>
+      <div id="criteriaStatus" class="status-banner status-warn">尚未勾選任何標準</div>
+      <div id="criteriaContainer"></div>
+
+      <div class="form-group full" style="margin-top:16px;">
+        <label for="criteriaExtraNote">其他補充說明 / 檢驗數據摘要（將一併印於第 2 張 PDF）</label>
+        <textarea id="criteriaExtraNote" placeholder="例如：RF 數值、Anti-CCP 數值、CRP/ESR、DAS28 分數或 X 光發現..."></textarea>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="goStep(1)">← 上一步</button>
+        <button class="btn btn-primary" onclick="goStep(3)">下一步：檢附文件需求 →</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="card" id="step-3">
+      <h2>Page 3：輸入檢附文件需求（提供病歷室協助列印）</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:-8px;">
+        取消勾選不需要的項目，或點擊下方按鈕新增其他病歷/報告。填寫的科別與日期將自動整理至第 3 張 A4 PDF。
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table class="doc-table">
+          <thead>
+            <tr>
+              <th style="width:48px; text-align:center;">列印</th>
+              <th style="width:24%;">文件 / 報告項目</th>
+              <th style="width:16%;">科別</th>
+              <th style="width:22%;">門診或住院病歷日期</th>
+              <th style="width:18%;">檢查 / 檢驗日期</th>
+              <th style="width:14%;">備註</th>
+              <th style="width:52px;"></th>
+            </tr>
+          </thead>
+          <tbody id="docsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="addDocRow()">+ 新增一列檢附文件</button>
+      </div>
+
+      <div class="form-group full" style="margin-top:16px;">
+        <label for="recordsNote">病歷室特別注意事項（選填）</label>
+        <textarea id="recordsNote" placeholder="例如：請協助列印雙面、急件、轉寄至某診間等..."></textarea>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="goStep(2)">← 上一步</button>
+        <button class="btn btn-accent" onclick="goStep(4)">下一步：預覽與產出 3 張 A4 PDF →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Preview Controls -->
+    <section class="card" id="step-4">
+      <h2>預覽與產出 3 張 A4 PDF</h2>
+      <div class="status-banner status-info">
+        點擊下方「<strong>列印 / 另存為 PDF</strong>」後，在瀏覽器列印視窗將「目的地」選為「<strong>另存為 PDF</strong>」、「邊界」設為「<strong>無</strong>」，並<strong>取消勾選「頁首與頁尾」</strong>，即可一次輸出標準 3 頁 A4 PDF。
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-accent" onclick="printPDFs()">🖨️ 列印 / 另存 3 張 A4 PDF</button>
+        <button class="btn btn-outline" onclick="goStep(3)">← 返回修改檢附文件</button>
+        <button class="btn btn-outline" onclick="goStep(1)">回到 Page 1</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:12px;">下方為 3 張 A4 文件的即時預覽：</p>
+    </section>
+  </div>
+
+  <!-- Printable 3 A4 Pages -->
+  <div id="print-area">
+    <!-- A4 PAGE 1: Shuang Ho Hospital Form -->
+    <div class="a4-page" id="pdf-page-1">
+      <div class="shh-title-top">衛生福利部雙和醫院(委託臺北醫學大學興建經營)</div>
+      <div class="shh-subtitle">診斷證明書</div>
+      <div class="shh-code">醫院代號：1331040513</div>
+
+      <table class="form-table">
+        <colgroup>
+          <col style="width:11%;">
+          <col style="width:24%;">
+          <col style="width:11%;">
+          <col style="width:12%;">
+          <col style="width:11%;">
+          <col style="width:31%;">
+        </colgroup>
+        <tr>
+          <td class="lbl">姓名</td>
+          <td class="val" id="p1-name"></td>
+          <td class="lbl" colspan="2" id="p1-gender">□男 □女</td>
+          <td class="lbl">生日</td>
+          <td class="val" id="p1-dob" style="text-align:center;">年　　月　　日</td>
+        </tr>
+        <tr>
+          <td class="lbl">身分證號</td>
+          <td class="val" id="p1-id"></td>
+          <td class="lbl">病歷號</td>
+          <td class="val" id="p1-mrn"></td>
+          <td class="lbl" style="font-size:9.5pt;">重大傷病<br>證明受理號</td>
+          <td class="val"></td>
+        </tr>
+        <tr>
+          <td class="lbl">聯絡<br>地址</td>
+          <td colspan="3" style="font-size:9.5pt;">
+            <div class="val" id="p1-addr" style="min-height:18px;"></div>
+            <div>電子郵件信箱：<span class="val" id="p1-email"></span></div>
+          </td>
+          <td class="lbl">聯絡<br>電話</td>
+          <td style="font-size:9.5pt;">
+            <div>(手機) <span class="val" id="p1-mobile"></span></div>
+            <div>(市話) <span class="val" id="p1-home"></span></div>
+          </td>
+        </tr>
+        <tr>
+          <td class="lbl" style="height:215px;">診<br>斷<br>病<br>名</td>
+          <td colspan="3" style="vertical-align:top; padding:8px;">
+            <div style="text-decoration:underline; font-weight:bold; margin-bottom:8px;">中文診斷病名及國際疾病分類代碼(ICD-10-CM)</div>
+            <div style="margin-bottom:8px;">疾病分類代碼：<span class="val" id="p1-icd"></span></div>
+            <div style="margin-bottom:14px;">中文診斷病名：<span class="val" id="p1-dx"></span></div>
+            <div style="margin-bottom:6px;">癌症期別：第　　期</div>
+            <div style="font-size:9pt; line-height:1.35; margin-bottom:24px;">
+              （惡性腫瘤患者請填寫癌症期別，換發者須另填惡性腫瘤患者重大傷病證明換發評估表）
+            </div>
+            <div style="margin-bottom:20px;">開立日期：<span class="val" id="p1-issue-date"></span></div>
+            <div>醫師簽章：</div>
+          </td>
+          <td colspan="2" style="vertical-align:middle;">
+            <div class="stamp-watermark">特約醫療院所用印</div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="shh-section-divider">全民健康保險重大傷病證明申請書</div>
+
+      <table class="form-table">
+        <colgroup>
+          <col style="width:12%;">
+          <col style="width:24%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:12%;">
+          <col style="width:28%;">
+        </colgroup>
+        <tr>
+          <td class="lbl">申請人<br>姓名</td>
+          <td class="val" id="p1-app-name"></td>
+          <td class="lbl" id="p1-app-gender">□男<br>□女</td>
+          <td class="lbl">出生<br>日期</td>
+          <td class="val" colspan="2" id="p1-app-dob" style="text-align:center;">年　　月　　日</td>
+        </tr>
+        <tr>
+          <td class="lbl">身分證明<br>文件號碼</td>
+          <td class="val" id="p1-app-id"></td>
+          <td class="lbl" style="font-size:9.5pt;">受理申請<br>日期</td>
+          <td style="font-size:8pt; vertical-align:bottom;">(申請人勿填)</td>
+          <td class="lbl" style="font-size:9.5pt;">受理<br>編號</td>
+          <td style="font-size:8pt; vertical-align:bottom;">(申請人勿填)</td>
+        </tr>
+        <tr>
+          <td class="lbl" rowspan="3">申請人<br>或代理人<br>簽名或蓋章</td>
+          <td colspan="3">簽名</td>
+          <td colspan="2" id="p1-type-new">新申請：□</td>
+        </tr>
+        <tr>
+          <td colspan="3">身分證明文件號碼</td>
+          <td colspan="2" id="p1-type-renew">換　發：□</td>
+        </tr>
+        <tr>
+          <td colspan="3">申請人與代理人關係</td>
+          <td colspan="2" id="p1-type-appeal">申　復：□</td>
+        </tr>
+        <tr>
+          <td class="lbl" rowspan="2">健<br>保<br>局<br>審<br>核<br>意<br>見<br>欄</td>
+          <td colspan="3" style="vertical-align:top; height:125px; line-height:1.55;">
+            1.□同意發給重大傷病證明。<br>
+            2.□不符申請條件，不同意。<br>
+            　理由：<br>
+            3.□資料不全，請補正。<br>
+            4.□其他<br>
+            <div style="margin-top:8px;">組室專用章：　　　日期戳章：</div>
+          </td>
+          <td colspan="2" style="vertical-align:top;">審查醫師</td>
+        </tr>
+        <tr>
+          <td colspan="5" style="padding:0;">
+            <table style="width:100%; border-collapse:collapse; border:none;">
+              <tr>
+                <td style="width:25%; border:none; border-right:1px solid #000; padding:5px;">承辦人</td>
+                <td style="width:25%; border:none; border-right:1px solid #000; padding:5px;">複核</td>
+                <td style="width:20%; border:none; border-right:1px solid #000; padding:5px;">科長</td>
+                <td style="width:30%; border:none; padding:5px;">決行</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="lbl">注意<br>事項</td>
+          <td colspan="5" style="padding:6px 8px;">
+            <ol class="note-list">
+              <li>本申請書得以現場或郵寄方式向健保署分區業務組提出申請。</li>
+              <li>本申請書經審查核准後，相關資料同時登錄全民健康保險憑證(健保卡)。</li>
+              <li>身分證明文件號碼係指「國民身分證統一編號〈居留證號碼〉」</li>
+              <li>申請時請檢附申請人〔本人〕身分證明文件影本供留存，若委由代理人申請時，併請出示代理人之身分證明文件供查驗。</li>
+            </ol>
+          </td>
+        </tr>
+      </table>
+      <div style="text-align:right; font-size:8pt; margin-top:4px; color:#555;">1041230 修正</div>
+    </div>
+
+    <!-- A4 PAGE 2: Diagnosis Criteria -->
+    <div class="a4-page" id="pdf-page-2">
+      <div class="doc-page-title">重大傷病疾病診斷標準檢核表</div>
+      <table class="info-bar">
+        <tr>
+          <td style="width:25%;"><strong>病歷號：</strong><span id="p2-mrn"></span></td>
+          <td style="width:25%;"><strong>姓名：</strong><span id="p2-name"></span></td>
+          <td style="width:25%;"><strong>ICD-10-CM：</strong><span id="p2-icd"></span></td>
+          <td style="width:25%;"><strong>開立日期：</strong><span id="p2-date"></span></td>
+        </tr>
+        <tr>
+          <td colspan="4"><strong>中文診斷病名：</strong><span id="p2-dx"></span></td>
+        </tr>
+      </table>
+
+      <div id="p2-criteria-rule" style="font-size:10.5pt; font-weight:bold; margin-bottom:8px;"></div>
+
+      <div id="p2-table-wrap" style="height: 148mm; overflow: hidden;">
+        <table class="print-table" style="height: 100%;">
+          <thead>
+            <tr>
+              <th style="width:56px;">符合</th>
+              <th style="width:54%;">診斷標準項目 (Criteria)</th>
+              <th>說明 / 檢驗數值 / 備註</th>
+            </tr>
+          </thead>
+          <tbody id="p2-criteria-body"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px; border:1px solid #000; padding:10px; min-height:90px;">
+        <div style="font-weight:bold; margin-bottom:6px;">其他補充說明 / 檢驗數據摘要：</div>
+        <div id="p2-extra-note" style="white-space:pre-wrap; font-size:10pt;"></div>
+      </div>
+
+      <div id="p2-summary-box" style="margin-top:14px; padding:10px; border:1.5px solid #000; font-weight:bold; font-size:10.5pt;"></div>
+
+      <div style="margin-top:12px; border-top:1px dashed #000; padding-top:8px; font-size:9pt; line-height:1.45;">
+        <div><strong>參考文獻出處（Vancouver style）：</strong><span id="p2-vancouver-ref"></span></div>
+        <div style="color:#444; margin-top:2px;">※ 若診斷標準日後更新，須同步更新所依據之文獻 citation。</div>
+      </div>
+
+      <div class="footer-sign">
+        <div>主治醫師簽章：＿＿＿＿＿＿＿＿＿＿</div>
+        <div>日期：＿＿＿＿ 年 ＿＿ 月 ＿＿ 日</div>
+      </div>
+    </div>
+
+    <!-- A4 PAGE 3: Medical Records Request List -->
+    <div class="a4-page" id="pdf-page-3">
+      <div class="doc-page-title">病歷室協助列印重大傷病檢附文件清單</div>
+      <table class="info-bar">
+        <tr>
+          <td style="width:25%;"><strong>病歷號：</strong><span id="p3-mrn"></span></td>
+          <td style="width:25%;"><strong>姓名：</strong><span id="p3-name"></span></td>
+          <td style="width:25%;"><strong>ICD-10-CM：</strong><span id="p3-icd"></span></td>
+          <td style="width:25%;"><strong>申請日期：</strong><span id="p3-date"></span></td>
+        </tr>
+        <tr>
+          <td colspan="4"><strong>申請疾病：</strong><span id="p3-dx"></span></td>
+        </tr>
+      </table>
+
+      <p style="font-size:10pt; margin:0 0 10px;">
+        敬請病歷室協助列印以下病歷及相關檢查/檢驗報告，以利重大傷病申請審查：
+      </p>
+
+      <div id="p3-table-wrap" style="height: 158mm; overflow: hidden;">
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">序號</th>
+              <th style="width:25%;">文件 / 報告項目</th>
+              <th style="width:14%;">科別</th>
+              <th style="width:20%;">門診 / 住院病歷日期</th>
+              <th style="width:16%;">檢查 / 檢驗日期</th>
+              <th>備註</th>
+              <th style="width:56px;">病歷室<br>核對</th>
+            </tr>
+          </thead>
+          <tbody id="p3-docs-body"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px; border:1px solid #000; padding:10px; min-height:70px;">
+        <div style="font-weight:bold; margin-bottom:4px;">特別注意事項：</div>
+        <div id="p3-records-note" style="white-space:pre-wrap; font-size:10pt;"></div>
+      </div>
+
+      <div class="footer-sign">
+        <div>申請人 / 醫師簽章：＿＿＿＿＿＿＿＿</div>
+        <div>病歷室承辦人：＿＿＿＿＿＿＿＿</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 資料庫：五、需終身治療之全身性自體免疫症候群（2023年版 ICD-10-CM）
+    // 目前已完整建置「類風濕關節炎」，其餘項目已預留標準結構供後續擴充。
+    // =========================================================================
+    const DISEASE_DB = [
+      {
+        id: "ra",
+        group: "(三)",
+        nameZh: "類風濕關節炎〔符合1987美國風濕病學院修訂之診斷標準，含青年型類風濕關節炎〕",
+        defaultIcd: "M06.9",
+        icdOptions: [
+          { code: "M06.9", label: "M06.9 - 類風濕關節炎，未明示" },
+          { code: "M05.79", label: "M05.79 - 類風濕性關節炎伴隨類風濕因子（多部位）" },
+          { code: "M05.89", label: "M05.89 - 其他類風濕性關節炎伴隨類風濕因子（多部位）" },
+          { code: "M05.9", label: "M05.9 - 類風濕性關節炎伴隨類風濕因子，未明示" },
+          { code: "M06.09", label: "M06.09 - 不伴類風濕因子之類風濕性關節炎（多部位）" },
+          { code: "M06.89", label: "M06.89 - 其他特定之類風濕性關節炎（多部位）" },
+          { code: "M08.00", label: "M08.00 - 未明示青年型類風濕關節炎" },
+          { code: "M05.70-M06.09", label: "M05.70-M06.09（範圍代碼）" },
+          { code: "M06.20-M06.39", label: "M06.20-M06.39（範圍代碼）" },
+          { code: "M06.80-M06.8A", label: "M06.80-M06.8A（範圍代碼）" },
+          { code: "M08.00-M08.9A", label: "M08.00-M08.9A（範圍代碼）" }
+        ],
+        implemented: true,
+        criteriaVersion: "1987 ARA/ACR Revised Classification Criteria",
+        referenceVancouver: "Arnett FC, Edworthy SM, Bloch DA, McShane DJ, Fries JF, Cooper NS, et al. The American Rheumatism Association 1987 revised criteria for the classification of rheumatoid arthritis. Arthritis Rheum. 1988;31(3):315-324. doi:10.1002/art.1780310302.",
+        criteriaRule: "1987 年美國風濕病學院 (ACR) 修訂診斷標準：符合以下 7 項中的至少 4 項（前 4 項需持續至少 6 週）",
+        minRequired: 4,
+        criteria: [
+          { id: "ra1", text: "1. 晨間關節僵硬（Morning stiffness）持續 1 小時以上", tag: "需 ≥ 6 週" },
+          { id: "ra2", text: "2. 至少有三個關節區出現關節炎 / 腫脹（醫師觀察確認）", tag: "需 ≥ 6 週" },
+          { id: "ra3", text: "3. 手部關節炎（腕關節、MCP 或 PIP 關節至少一處腫脹）", tag: "需 ≥ 6 週" },
+          { id: "ra4", text: "4. 對稱性關節炎（兩側相同關節區同時受侵犯）", tag: "需 ≥ 6 週" },
+          { id: "ra5", text: "5. 類風濕結節（Rheumatoid nodules，醫師觀察確認）", tag: "臨床表徵" },
+          { id: "ra6", text: "6. 血清類風濕因子（Serum RF）陽性", tag: "檢驗" },
+          { id: "ra7", text: "7. 放射線學變化（手部或腕部 X 光顯示骨侵蝕或明確骨質疏鬆）", tag: "影像" }
+        ],
+        requiredDocs: [
+          { item: "門診病歷（確認症狀持續 ≥ 6 週及理學檢查）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "抽血檢驗報告（RF、Anti-CCP、ESR、CRP）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "手部 / 腕部 X 光影像報告", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "用藥紀錄 / 診斷相關補充病歷", dept: "風濕免疫科", visitDate: "", examDate: "", note: "選附" }
+        ]
+      },
+      {
+        id: "sle",
+        group: "(一)",
+        nameZh: "全身性紅斑狼瘡",
+        defaultIcd: "M32.9",
+        icdOptions: [
+          { code: "M32.0", label: "M32.0 - 藥物誘發全身性紅斑狼瘡" },
+          { code: "M32.10", label: "M32.10 - 全身性紅斑狼瘡伴隨未明示器官或系統侵犯" },
+          { code: "M32.11", label: "M32.11 - 全身性紅斑狼瘡伴隨心包膜炎" },
+          { code: "M32.12", label: "M32.12 - 全身性紅斑狼瘡伴隨肺部侵犯" },
+          { code: "M32.13", label: "M32.13 - 全身性紅斑狼瘡伴隨肺泡炎/胸膜炎" },
+          { code: "M32.14", label: "M32.14 - 全身性紅斑狼瘡伴隨腎絲球疾病" },
+          { code: "M32.15", label: "M32.15 - 全身性紅斑狼瘡伴隨腎小管間質病變" },
+          { code: "M32.19", label: "M32.19 - 全身性紅斑狼瘡伴隨其他器官或系統侵犯" },
+          { code: "M32.8", label: "M32.8 - 其他形式之全身性紅斑狼瘡" },
+          { code: "M32.9", label: "M32.9 - 全身性紅斑狼瘡，未明示" },
+          { code: "M32.0-M32.9", label: "M32.0-M32.9（2023年版公告範圍代碼）" }
+        ],
+        implemented: true,
+        scoringMode: "sle_2019",
+        criteriaVersion: "2019 EULAR/ACR Classification Criteria",
+        referenceVancouver: "Aringer M, Costenbader K, Daikh D, Brinks R, Mosca M, Ramsey-Goldman R, et al. 2019 European League Against Rheumatism/American College of Rheumatology classification criteria for systemic lupus erythematosus. Arthritis Rheumatol. 2019;71(9):1400-1412. doi:10.1002/art.40930.",
+        entryCriterion: "必要進入標準（Entry criterion）：曾有 ANA 效價 ≥ 1:80（HEp-2 細胞）或等效陽性檢測（若無則不歸類為 SLE）",
+        criteriaRule: "2019 EULAR/ACR SLE 分類標準：須先符合 ANA ≥ 1:80 進入標準；加總項目僅計入「無其他更可能解釋」者，且須至少 1 項臨床領域項目、總分 ≥ 10 分。同一領域內僅採計分數最高之 1 項。",
+        minRequiredScore: 10,
+        criteria: [
+          // Constitutional (1)
+          { id: "sle_fever", domain: "Constitutional（全身性）", points: 2, text: "發燒（Fever：體溫 > 38.3°C）", tag: "2 分" },
+          // Hematologic (3)
+          { id: "sle_wbc", domain: "Hematologic（血液學）", points: 3, text: "白血球低下（Leukopenia：WBC < 4,000/mm³）", tag: "3 分" },
+          { id: "sle_plt", domain: "Hematologic（血液學）", points: 4, text: "血小板低下（Thrombocytopenia：Platelet < 100,000/mm³）", tag: "4 分" },
+          { id: "sle_aih", domain: "Hematologic（血液學）", points: 4, text: "自體免疫溶血（Autoimmune hemolysis：溶血證據且 Direct Coombs 陽性）", tag: "4 分" },
+          // Neuropsychiatric (3)
+          { id: "sle_del", domain: "Neuropsychiatric（神經精神）", points: 2, text: "譫妄（Delirium）", tag: "2 分" },
+          { id: "sle_psy", domain: "Neuropsychiatric（神經精神）", points: 3, text: "精神病（Psychosis）", tag: "3 分" },
+          { id: "sle_seiz", domain: "Neuropsychiatric（神經精神）", points: 5, text: "癲癇發作（Seizure）", tag: "5 分" },
+          // Mucocutaneous (4)
+          { id: "sle_alop", domain: "Mucocutaneous（皮膚黏膜）", points: 2, text: "非瘢痕性落髮（Non-scarring alopecia，醫師觀察）", tag: "2 分" },
+          { id: "sle_oral", domain: "Mucocutaneous（皮膚黏膜）", points: 2, text: "口腔潰瘍（Oral ulcers，醫師觀察）", tag: "2 分" },
+          { id: "sle_scle_dle", domain: "Mucocutaneous（皮膚黏膜）", points: 4, text: "亞急性皮膚紅斑狼瘡（SCLE）或圓盤狀紅斑狼瘡（DLE，醫師觀察）", tag: "4 分" },
+          { id: "sle_acle", domain: "Mucocutaneous（皮膚黏膜）", points: 6, text: "急性皮膚紅斑狼瘡（ACLE：蝴蝶斑或全身性斑丘疹，醫師觀察）", tag: "6 分" },
+          // Serosal (2)
+          { id: "sle_eff", domain: "Serosal（漿膜炎）", points: 5, text: "肋膜積液或心包膜積液（Pleural or pericardial effusion，影像證實）", tag: "5 分" },
+          { id: "sle_peri", domain: "Serosal（漿膜炎）", points: 6, text: "急性心包膜炎（Acute pericarditis，符合 4 項特徵中之至少 2 項）", tag: "6 分" },
+          // Musculoskeletal (1)
+          { id: "sle_joint", domain: "Musculoskeletal（肌肉骨骼）", points: 6, text: "關節侵犯（Joint involvement：≥ 2 關節滑膜炎伴腫脹/積液，或 ≥ 2 關節壓痛伴晨僵 ≥ 30 分鐘）", tag: "6 分" },
+          // Renal (3)
+          { id: "sle_prot", domain: "Renal（腎臟）", points: 4, text: "蛋白尿 > 0.5g/24h（24 小時尿液或等效尿蛋白肌酸酐比值）", tag: "4 分" },
+          { id: "sle_biopsy_2_5", domain: "Renal（腎臟）", points: 8, text: "腎臟切片 ISN/RPS Class II 或 Class V 狼瘡性腎炎", tag: "8 分" },
+          { id: "sle_biopsy_3_4", domain: "Renal（腎臟）", points: 10, text: "腎臟切片 ISN/RPS Class III 或 Class IV 狼瘡性腎炎", tag: "10 分" },
+          // Immunology: Antiphospholipid antibodies (1)
+          { id: "sle_apl", domain: "Antiphospholipid antibodies（抗磷脂抗體）", points: 2, text: "抗磷脂抗體陽性（Anti-cardiolipin IgA/IgG/IgM 中高力價 >40 或 ≥99 百分位、Anti-β2GP1 或 Lupus anticoagulant 陽性）", tag: "2 分" },
+          // Immunology: Complement proteins (2)
+          { id: "sle_c_one", domain: "Complement proteins（補體蛋白）", points: 3, text: "低 C3 或低 C4（Low C3 OR low C4，低於正常下限）", tag: "3 分" },
+          { id: "sle_c_both", domain: "Complement proteins（補體蛋白）", points: 4, text: "低 C3 且低 C4（Low C3 AND low C4，兩者皆低於正常下限）", tag: "4 分" },
+          // Immunology: SLE-specific antibodies (1)
+          { id: "sle_spec_ab", domain: "SLE-specific antibodies（SLE 特異性抗體）", points: 6, text: "Anti-dsDNA 抗體（具 ≥90% 特異性之檢驗）或 Anti-Smith (Sm) 抗體陽性", tag: "6 分" }
+        ],
+        requiredDocs: [
+          { item: "門診 / 住院病歷（含 ANA 陽性紀錄、臨床表現與理學檢查）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "自體免疫與補體檢驗報告（ANA、Anti-dsDNA、Anti-Sm、C3、C4、aPL）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "血液學 / 尿液 / 腎功能檢驗報告（CBC/DC、Coombs、24hr 尿蛋白或 UPCR）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "腎臟切片病理報告 / 皮膚病理報告 / 影像報告（若適用）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "視臨床狀況檢附" }
+        ]
+      },
+      { id: "ssc", group: "(二)", nameZh: "全身性硬化症", defaultIcd: "M34.9", icdOptions: [{ code: "M34.0-M34.9", label: "M34.0-M34.9" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "pm", group: "(四)", nameZh: "多發性肌炎", defaultIcd: "M33.20", icdOptions: [{ code: "M33.20-M33.29", label: "M33.20-M33.29" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "dm", group: "(五)", nameZh: "皮多肌炎", defaultIcd: "M33.10", icdOptions: [{ code: "M33.00-M33.19", label: "M33.00-M33.19" }, { code: "M33.90-M33.99", label: "M33.90-M33.99" }, { code: "M36.0", label: "M36.0" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "pan", group: "(六)-1", nameZh: "血管炎：結節狀多動脈炎", defaultIcd: "M30.0", icdOptions: [{ code: "M30.0", label: "M30.0" }, { code: "M30.2", label: "M30.2" }, { code: "M30.8", label: "M30.8" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "hyp", group: "(六)-2", nameZh: "血管炎：過敏性血管炎", defaultIcd: "M31.0", icdOptions: [{ code: "M31.0", label: "M31.0" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "gpa", group: "(六)-3", nameZh: "血管炎：韋格納氏肉芽腫", defaultIcd: "M31.30", icdOptions: [{ code: "M31.30", label: "M31.30" }, { code: "M31.31", label: "M31.31" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "gca", group: "(六)-4", nameZh: "血管炎：巨細胞動脈炎", defaultIcd: "M31.6", icdOptions: [{ code: "M31.5", label: "M31.5" }, { code: "M31.6", label: "M31.6" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "tao", group: "(六)-5", nameZh: "血管炎：血栓閉鎖性血管炎", defaultIcd: "I73.1", icdOptions: [{ code: "I73.1", label: "I73.1" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "tak", group: "(六)-6", nameZh: "血管炎：主動脈弓症候群", defaultIcd: "M31.4", icdOptions: [{ code: "M31.4", label: "M31.4" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "beh", group: "(六)-7", nameZh: "血管炎：貝賽特氏病", defaultIcd: "M35.2", icdOptions: [{ code: "M35.2", label: "M35.2" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "pem", group: "(七)", nameZh: "天孢瘡", defaultIcd: "L10.0", icdOptions: [{ code: "L10.0-L10.9", label: "L10.0-L10.9" }], implemented: false, criteria: [], requiredDocs: [] },
+      {
+        id: "sic",
+        group: "(八)",
+        nameZh: "乾燥症",
+        defaultIcd: "M35.00",
+        icdOptions: [
+          { code: "M35.00", label: "M35.00 - 乾燥症，未明示" },
+          { code: "M35.01", label: "M35.01 - 乾燥症伴隨角膜結膜炎" },
+          { code: "M35.02", label: "M35.02 - 乾燥症伴隨肺部侵犯" },
+          { code: "M35.03", label: "M35.03 - 乾燥症伴隨腎小管間質病變" },
+          { code: "M35.04", label: "M35.04 - 乾燥症伴隨神經系統侵犯" },
+          { code: "M35.09", label: "M35.09 - 其他器官侵犯之乾燥症" },
+          { code: "M35.0A", label: "M35.0A - 乾燥症伴隨呼吸系統侵犯" },
+          { code: "M35.0B", label: "M35.0B - 乾燥症伴隨血管炎" },
+          { code: "M35.0C", label: "M35.0C - 乾燥症伴隨其他器官侵犯" },
+          { code: "M35.00-M35.0C", label: "M35.00-M35.0C（2023年版公告範圍代碼）" }
+        ],
+        implemented: true,
+        scoringMode: "ss_2016",
+        criteriaVersion: "2016 ACR/EULAR Classification Criteria for Primary Sjögren's Syndrome",
+        referenceVancouver: "Shiboski CH, Shiboski SC, Seror R, Criswell LA, Labetoulle M, Lietman TM, et al. 2016 American College of Rheumatology/European League Against Rheumatism classification criteria for primary Sjögren's syndrome: a consensus and data-driven methodology involving three international patient cohorts. Ann Rheum Dis. 2017;76(1):9-16. doi:10.1136/annrheumdis-2016-210571.",
+        entryCriterion: "適用對象（Inclusion / Eligibility）：至少一項眼乾或口乾症狀（每日持續困擾 >3 個月、眼部異物/砂礫感、每日使用人工淚液 >3 次、每日口乾 >3 個月、或常喝液體協助吞嚥乾食），或 ESSDAI 至少一個領域陽性提示 SS",
+        exclusionNote: "排除條件（若具下列既有診斷，不適用本分類標準）：頭頸部放射治療史、活動性 C 型肝炎（PCR 確認）、AIDS、類肉瘤病（sarcoidosis）、類澱粉沉積症（amyloidosis）、移植物抗宿主病（GVHD）、IgG4 相關疾病（IgG4-related disease）。",
+        criteriaRule: "2016 ACR/EULAR 原發性乾燥症分類標準：適用於符合納入條件且無排除條件者；加總以下 5 項客觀指標權重，總分 ≥ 4 分即符合分類標準（註：單獨 Anti-SSB/La 陽性不計分）。",
+        minRequiredScore: 4,
+        criteria: [
+          { id: "ss_lsg", points: 3, text: "唇唾液腺切片呈局部淋巴球性唾液腺炎（Focal lymphocytic sialadenitis）且 Focus score ≥ 1 foci/4 mm²", tag: "3 分" },
+          { id: "ss_ssa", points: 3, text: "Anti-SSA/Ro 抗體陽性（Anti-SSA/Ro-positive）", tag: "3 分" },
+          { id: "ss_oss", points: 1, text: "至少一眼 Ocular Staining Score (OSS) ≥ 5（或 van Bijsterveld score ≥ 4）", tag: "1 分" },
+          { id: "ss_schirmer", points: 1, text: "至少一眼 Schirmer's test ≤ 5 mm/5 min", tag: "1 分" },
+          { id: "ss_uws", points: 1, text: "非刺激性全唾液流速（Unstimulated whole saliva flow rate, UWS）≤ 0.1 mL/min", tag: "1 分" }
+        ],
+        requiredDocs: [
+          { item: "門診 / 住院病歷（含眼乾/口乾症狀或 ESSDAI 評估、用藥與排除診斷評估）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "自體免疫血清檢驗報告（Anti-SSA/Ro、Anti-SSB/La、ANA、RF 等）", dept: "風濕免疫科", visitDate: "", examDate: "", note: "" },
+          { item: "唇唾液腺切片病理報告（含 Focus score 評估）", dept: "病理部 / 口腔醫學部", visitDate: "", examDate: "", note: "視檢查狀況檢附" },
+          { item: "眼科乾燥評估報告（OSS / van Bijsterveld score、Schirmer's test）", dept: "眼科", visitDate: "", examDate: "", note: "視檢查狀況檢附" },
+          { item: "唾液腺功能 / 唾液流速檢查報告（UWS 等）", dept: "風濕免疫科 / 牙科", visitDate: "", examDate: "", note: "視檢查狀況檢附" }
+        ]
+      },
+      { id: "cd", group: "(九)", nameZh: "克隆氏症", defaultIcd: "K50.90", icdOptions: [{ code: "K50.00-K50.919", label: "K50.00-K50.919" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "uc", group: "(十)", nameZh: "慢性潰瘍性結腸炎", defaultIcd: "K51.90", icdOptions: [{ code: "K51.00-K51.919", label: "K51.00-K51.919" }], implemented: false, criteria: [], requiredDocs: [] },
+      { id: "kd", group: "(十一)", nameZh: "皮膚粘膜淋巴結綜合症(川崎病)", defaultIcd: "M30.3", icdOptions: [{ code: "M30.3", label: "M30.3" }], implemented: false, criteria: [], requiredDocs: [] }
+    ];
+
+    let currentDisease = DISEASE_DB[0];
+    let docsState = [];
+
+    function init() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      document.getElementById("issueDate").value = `${yyyy}-${mm}-${dd}`;
+
+      const sel = document.getElementById("diseaseSelect");
+      DISEASE_DB.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.group} ${d.nameZh}${d.implemented ? " ✅" : "（待建立 Criteria）"}`;
+        sel.appendChild(opt);
+      });
+      sel.value = "ra";
+      onDiseaseChange();
+    }
+
+    function onDiseaseChange() {
+      const id = document.getElementById("diseaseSelect").value;
+      currentDisease = DISEASE_DB.find(d => d.id === id);
+
+      const icdSel = document.getElementById("icdCodeSelect");
+      icdSel.innerHTML = "";
+      currentDisease.icdOptions.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.code;
+        opt.textContent = o.label;
+        icdSel.appendChild(opt);
+      });
+      document.getElementById("icdCodeInput").value = currentDisease.defaultIcd;
+      document.getElementById("diagnosisNameZh").value = currentDisease.nameZh;
+
+      const box = document.getElementById("diseaseStatusBox");
+      if (currentDisease.implemented) {
+        box.className = "status-banner status-ok";
+        box.textContent = `已載入「${currentDisease.nameZh}」專屬的診斷標準與預設檢附文件清單。`;
+      } else {
+        box.className = "status-banner status-warn";
+        box.textContent = `「${currentDisease.nameZh}」目前已納入 2023 年版 ICD-10-CM 代碼，專屬 Criteria 與檢附文件清單尚未建立，您仍可於第 2、3 頁手動補充與新增項目。`;
+      }
+
+      renderCriteria();
+      docsState = currentDisease.requiredDocs.length
+        ? currentDisease.requiredDocs.map(d => ({ checked: true, ...d }))
+        : [{ checked: true, item: "門診 / 住院病歷", dept: "", visitDate: "", examDate: "", note: "" }];
+      renderDocs();
+    }
+
+    function syncCustomIcd() {
+      document.getElementById("icdCodeInput").value = document.getElementById("icdCodeSelect").value;
+    }
+
+    function renderCriteria() {
+      const container = document.getElementById("criteriaContainer");
+      const title = document.getElementById("criteriaTitle");
+      const sleEntryBox = document.getElementById("sleEntryBox");
+      const refTextEl = document.getElementById("criteriaRefText");
+      title.textContent = `Page 2：診斷標準 — ${currentDisease.nameZh}`;
+      refTextEl.textContent = currentDisease.referenceVancouver
+        ? currentDisease.referenceVancouver
+        : "（尚未建立此疾病之診斷標準與對應 Vancouver 文獻引用；未來建立或更新診斷標準時請同步填入）";
+      container.innerHTML = "";
+
+      const ssEligibilityBox = document.getElementById("ssEligibilityBox");
+      if (currentDisease.scoringMode === "sle_2019") {
+        sleEntryBox.style.display = "block";
+        ssEligibilityBox.style.display = "none";
+        document.getElementById("sleAnaEntryCb").checked = false;
+        document.getElementById("sleAnaEntryNote").value = "";
+      } else if (currentDisease.scoringMode === "ss_2016") {
+        sleEntryBox.style.display = "none";
+        ssEligibilityBox.style.display = "block";
+        document.getElementById("ssInclusionCb").checked = false;
+        document.getElementById("ssInclusionText").textContent = currentDisease.entryCriterion || "";
+        document.getElementById("ssExclusionText").textContent = currentDisease.exclusionNote || "";
+        document.getElementById("ssEligibilityNote").value = "";
+      } else {
+        sleEntryBox.style.display = "none";
+        ssEligibilityBox.style.display = "none";
+      }
+
+      if (!currentDisease.implemented || currentDisease.criteria.length === 0) {
+        container.innerHTML = `<div class="status-banner status-info">此疾病尚未設定預設勾選項目，請於下方「其他補充說明」欄位直接填寫診斷依據。</div>`;
+        updateCriteriaStatus();
+        return;
+      }
+
+      if (currentDisease.scoringMode === "sle_2019") {
+        const domains = [];
+        currentDisease.criteria.forEach(c => {
+          if (!domains.includes(c.domain)) domains.push(c.domain);
+        });
+        domains.forEach(dom => {
+          const domHeader = document.createElement("div");
+          domHeader.style.cssText = "font-weight:700; color:#1a5276; margin:14px 0 6px; font-size:14px;";
+          domHeader.textContent = `【${dom}】（同領域僅計最高分 1 項）`;
+          container.appendChild(domHeader);
+
+          currentDisease.criteria.filter(c => c.domain === dom).forEach(c => {
+            const div = document.createElement("div");
+            div.className = "criteria-item";
+            div.innerHTML = `
+              <label>
+                <input type="checkbox" class="crit-cb" data-id="${c.id}" data-domain="${c.domain}" data-points="${c.points}" onchange="updateCriteriaStatus()" />
+                <span>${c.text} <span class="badge">${c.tag}</span></span>
+              </label>
+              <div class="criteria-note">
+                <input type="text" class="crit-note" data-id="${c.id}" placeholder="補充說明 / 檢驗數值 / 部位 / 日期（選填）" />
+              </div>
+            `;
+            container.appendChild(div);
+          });
+        });
+      } else {
+        currentDisease.criteria.forEach(c => {
+          const div = document.createElement("div");
+          div.className = "criteria-item";
+          const ptsAttr = typeof c.points === "number" ? ` data-points="${c.points}"` : "";
+          div.innerHTML = `
+            <label>
+              <input type="checkbox" class="crit-cb" data-id="${c.id}"${ptsAttr} onchange="updateCriteriaStatus()" />
+              <span>${c.text} <span class="badge">${c.tag}</span></span>
+            </label>
+            <div class="criteria-note">
+              <input type="text" class="crit-note" data-id="${c.id}" placeholder="補充說明 / 數值 / 部位 / 檢查日期（選填）" />
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+      updateCriteriaStatus();
+    }
+
+    function calcSleScore() {
+      const anaOk = document.getElementById("sleAnaEntryCb")?.checked || false;
+      const domainMax = {};
+      let hasClinical = false;
+      const checkedIds = new Set();
+
+      document.querySelectorAll(".crit-cb:checked").forEach(cb => {
+        const id = cb.dataset.id;
+        const dom = cb.dataset.domain;
+        const pts = parseInt(cb.dataset.points || "0", 10);
+        checkedIds.add(id);
+        if (!dom.startsWith("Antiphospholipid") && !dom.startsWith("Complement") && !dom.startsWith("SLE-specific")) {
+          hasClinical = true;
+        }
+        if (!domainMax[dom] || pts > domainMax[dom]) {
+          domainMax[dom] = pts;
+        }
+      });
+
+      const totalScore = Object.values(domainMax).reduce((a, b) => a + b, 0);
+      const qualified = anaOk && hasClinical && totalScore >= (currentDisease.minRequiredScore || 10);
+      return { anaOk, totalScore, hasClinical, qualified, checkedIds };
+    }
+
+    function calcSsScore() {
+      const inclOk = document.getElementById("ssInclusionCb")?.checked || false;
+      let totalScore = 0;
+      document.querySelectorAll(".crit-cb:checked").forEach(cb => {
+        totalScore += parseInt(cb.dataset.points || "0", 10);
+      });
+      const reqScore = currentDisease.minRequiredScore || 4;
+      const qualified = inclOk && totalScore >= reqScore;
+      return { inclOk, totalScore, qualified };
+    }
+
+    function updateCriteriaStatus() {
+      const statusEl = document.getElementById("criteriaStatus");
+      if (!currentDisease.implemented) {
+        statusEl.className = "status-banner status-info";
+        statusEl.textContent = "目前疾病為手動補充模式（尚未設定自動計數門檻）";
+        return;
+      }
+      if (currentDisease.scoringMode === "ss_2016") {
+        const s = calcSsScore();
+        const reqScore = currentDisease.minRequiredScore || 4;
+        const reasons = [];
+        if (!s.inclOk) reasons.push("需確認符合納入條件且無排除條件");
+        if (s.totalScore < reqScore) reasons.push(`總分需達 ${reqScore} 分（目前 ${s.totalScore} 分）`);
+        if (s.qualified) {
+          statusEl.className = "status-banner status-ok";
+          statusEl.textContent = `目前客觀指標總分 ${s.totalScore} 分（已確認適用條件且達 ≥${reqScore} 分門檻）`;
+        } else {
+          statusEl.className = "status-banner status-warn";
+          statusEl.textContent = `目前客觀指標總分 ${s.totalScore} 分（尚缺：${reasons.join("；")}）`;
+        }
+        return;
+      }
+      if (currentDisease.scoringMode === "sle_2019") {
+        const s = calcSleScore();
+        const reqScore = currentDisease.minRequiredScore || 10;
+        const reasons = [];
+        if (!s.anaOk) reasons.push("需勾選 ANA ≥ 1:80 進入標準");
+        if (!s.hasClinical) reasons.push("需至少 1 項臨床領域項目");
+        if (s.totalScore < reqScore) reasons.push(`總分需達 ${reqScore} 分（目前 ${s.totalScore} 分）`);
+
+        if (s.qualified) {
+          statusEl.className = "status-banner status-ok";
+          statusEl.textContent = `目前總分 ${s.totalScore} 分（已符合 ANA 進入標準、至少 1 項臨床標準及 ≥${reqScore} 分門檻）`;
+        } else {
+          statusEl.className = "status-banner status-warn";
+          statusEl.textContent = `目前總分 ${s.totalScore} 分（尚缺：${reasons.join("；")}）`;
+        }
+        return;
+      }
+      const checkedCount = document.querySelectorAll(".crit-cb:checked").length;
+      const req = currentDisease.minRequired || 1;
+      if (checkedCount >= req) {
+        statusEl.className = "status-banner status-ok";
+        statusEl.textContent = `已符合 ${checkedCount} / ${currentDisease.criteria.length} 項（達標準門檻 ${req} 項，符合申請條件）`;
+      } else {
+        statusEl.className = "status-banner status-warn";
+        statusEl.textContent = `目前已勾選 ${checkedCount} / ${currentDisease.criteria.length} 項（尚需符合至少 ${req} 項）`;
+      }
+    }
+
+    function renderDocs() {
+      const tbody = document.getElementById("docsTableBody");
+      tbody.innerHTML = "";
+      docsState.forEach((doc, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center;">
+            <input type="checkbox" ${doc.checked ? "checked" : ""} onchange="docsState[${idx}].checked = this.checked" />
+          </td>
+          <td><input type="text" value="${escapeAttr(doc.item)}" oninput="docsState[${idx}].item = this.value" /></td>
+          <td><input type="text" value="${escapeAttr(doc.dept)}" placeholder="科別" oninput="docsState[${idx}].dept = this.value" /></td>
+          <td><input type="text" value="${escapeAttr(doc.visitDate)}" placeholder="如 2026/01/01~03/01" oninput="docsState[${idx}].visitDate = this.value" /></td>
+          <td><input type="text" value="${escapeAttr(doc.examDate)}" placeholder="如 2026/02/15" oninput="docsState[${idx}].examDate = this.value" /></td>
+          <td><input type="text" value="${escapeAttr(doc.note)}" placeholder="備註" oninput="docsState[${idx}].note = this.value" /></td>
+          <td style="text-align:center;"><button class="btn btn-danger" onclick="removeDocRow(${idx})">刪除</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addDocRow() {
+      docsState.push({ checked: true, item: "", dept: "", visitDate: "", examDate: "", note: "" });
+      renderDocs();
+    }
+
+    function removeDocRow(idx) {
+      docsState.splice(idx, 1);
+      renderDocs();
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function formatRocDate(isoStr) {
+      if (!isoStr) return "　　年　　月　　日";
+      const [y, m, d] = isoStr.split("-");
+      const roc = parseInt(y, 10) - 1911;
+      return `${roc} 年 ${parseInt(m, 10)} 月 ${parseInt(d, 10)} 日`;
+    }
+
+    function buildPrintPreview() {
+      const mrn = document.getElementById("mrn").value.trim();
+      const name = document.getElementById("patientName").value.trim();
+      const gender = document.querySelector('input[name="gender"]:checked')?.value || "";
+      const dob = document.getElementById("dob").value;
+      const idNum = document.getElementById("idNumber").value.trim();
+      const issueDate = document.getElementById("issueDate").value;
+      const applyType = document.querySelector('input[name="applyType"]:checked')?.value || "新申請";
+      const mobile = document.getElementById("phoneMobile").value.trim();
+      const home = document.getElementById("phoneHome").value.trim();
+      const addr = document.getElementById("address").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const icd = document.getElementById("icdCodeInput").value.trim();
+      const dx = document.getElementById("diagnosisNameZh").value.trim();
+
+      // Page 1
+      document.getElementById("p1-name").textContent = name;
+      document.getElementById("p1-gender").innerHTML =
+        `${gender === "男" ? "☑" : "□"}男 ${gender === "女" ? "☑" : "□"}女`;
+      document.getElementById("p1-dob").textContent = formatRocDate(dob);
+      document.getElementById("p1-id").textContent = idNum;
+      document.getElementById("p1-mrn").textContent = mrn;
+      document.getElementById("p1-addr").textContent = addr;
+      document.getElementById("p1-email").textContent = email;
+      document.getElementById("p1-mobile").textContent = mobile;
+      document.getElementById("p1-home").textContent = home;
+      document.getElementById("p1-icd").textContent = icd;
+      document.getElementById("p1-dx").textContent = dx;
+      document.getElementById("p1-issue-date").textContent = formatRocDate(issueDate);
+
+      document.getElementById("p1-app-name").textContent = name;
+      document.getElementById("p1-app-gender").innerHTML =
+        `${gender === "男" ? "☑" : "□"}男<br>${gender === "女" ? "☑" : "□"}女`;
+      document.getElementById("p1-app-dob").textContent = formatRocDate(dob);
+      document.getElementById("p1-app-id").textContent = idNum;
+
+      document.getElementById("p1-type-new").textContent = `新申請：${applyType === "新申請" ? "☑" : "□"}`;
+      document.getElementById("p1-type-renew").textContent = `換　發：${applyType === "換發" ? "☑" : "□"}`;
+      document.getElementById("p1-type-appeal").textContent = `申　復：${applyType === "申復" ? "☑" : "□"}`;
+
+      // Page 2
+      document.getElementById("p2-mrn").textContent = mrn;
+      document.getElementById("p2-name").textContent = name;
+      document.getElementById("p2-icd").textContent = icd;
+      document.getElementById("p2-date").textContent = formatRocDate(issueDate);
+      document.getElementById("p2-dx").textContent = dx;
+      document.getElementById("p2-criteria-rule").textContent =
+        currentDisease.criteriaRule || "請依該疾病健保重大傷病審查標準核對：";
+
+      const p2Body = document.getElementById("p2-criteria-body");
+      p2Body.innerHTML = "";
+      let checkedCount = 0;
+
+      if (currentDisease.implemented && currentDisease.criteria.length > 0 && currentDisease.scoringMode === "sle_2019") {
+        const s = calcSleScore();
+        const anaNote = document.getElementById("sleAnaEntryNote")?.value || "";
+        const entryTr = document.createElement("tr");
+        entryTr.innerHTML = `
+          <td style="text-align:center; font-size:13pt;">${s.anaOk ? "☑" : "□"}</td>
+          <td><strong>[Entry criterion] ${currentDisease.entryCriterion}</strong></td>
+          <td>${anaNote}</td>
+        `;
+        p2Body.appendChild(entryTr);
+
+        currentDisease.criteria.forEach(c => {
+          const cb = document.querySelector(`.crit-cb[data-id="${c.id}"]`);
+          const noteInput = document.querySelector(`.crit-note[data-id="${c.id}"]`);
+          const isChecked = cb ? cb.checked : false;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="text-align:center; font-size:13pt;">${isChecked ? "☑" : "□"}</td>
+            <td><span style="font-size:8.5pt; color:#444;">[${c.domain}]</span><br>${c.text} <span style="font-size:8.5pt; color:#444;">(${c.tag})</span></td>
+            <td>${noteInput ? noteInput.value : ""}</td>
+          `;
+          p2Body.appendChild(tr);
+        });
+        const reqScore = currentDisease.minRequiredScore || 10;
+        document.getElementById("p2-summary-box").textContent =
+          `2019 EULAR/ACR 積分統計：ANA 進入標準 ${s.anaOk ? "符合" : "未符合"}｜至少 1 項臨床標準 ${s.hasClinical ? "符合" : "未符合"}｜加權總分 ${s.totalScore} 分（門檻 ≥ ${reqScore} 分） — ${s.qualified ? "符合分類標準" : "未達分類門檻，請確認"}`;
+      } else if (currentDisease.implemented && currentDisease.criteria.length > 0 && currentDisease.scoringMode === "ss_2016") {
+        const s = calcSsScore();
+        const eligNote = document.getElementById("ssEligibilityNote")?.value || "";
+        const eligTr = document.createElement("tr");
+        eligTr.innerHTML = `
+          <td style="text-align:center; font-size:13pt;">${s.inclOk ? "☑" : "□"}</td>
+          <td><strong>[Inclusion / Exclusion] ${currentDisease.entryCriterion}</strong><br><span style="font-size:8.5pt; color:#444;">${currentDisease.exclusionNote || ""}</span></td>
+          <td>${eligNote}</td>
+        `;
+        p2Body.appendChild(eligTr);
+
+        currentDisease.criteria.forEach(c => {
+          const cb = document.querySelector(`.crit-cb[data-id="${c.id}"]`);
+          const noteInput = document.querySelector(`.crit-note[data-id="${c.id}"]`);
+          const isChecked = cb ? cb.checked : false;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="text-align:center; font-size:13pt;">${isChecked ? "☑" : "□"}</td>
+            <td>${c.text} <span style="font-size:8.5pt; color:#444;">(${c.tag})</span></td>
+            <td>${noteInput ? noteInput.value : ""}</td>
+          `;
+          p2Body.appendChild(tr);
+        });
+        const reqScore = currentDisease.minRequiredScore || 4;
+        document.getElementById("p2-summary-box").textContent =
+          `2016 ACR/EULAR 積分統計：納入/排除條件確認 ${s.inclOk ? "已勾選" : "未勾選"}｜客觀指標加權總分 ${s.totalScore} 分（門檻 ≥ ${reqScore} 分） — ${s.qualified ? "符合分類標準" : "未達分類門檻，請確認"}`;
+      } else if (currentDisease.implemented && currentDisease.criteria.length > 0) {
+        currentDisease.criteria.forEach(c => {
+          const cb = document.querySelector(`.crit-cb[data-id="${c.id}"]`);
+          const noteInput = document.querySelector(`.crit-note[data-id="${c.id}"]`);
+          const isChecked = cb ? cb.checked : false;
+          if (isChecked) checkedCount++;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="text-align:center; font-size:13pt;">${isChecked ? "☑" : "□"}</td>
+            <td>${c.text} <span style="font-size:8.5pt; color:#444;">(${c.tag})</span></td>
+            <td>${noteInput ? noteInput.value : ""}</td>
+          `;
+          p2Body.appendChild(tr);
+        });
+        const req = currentDisease.minRequired || 1;
+        document.getElementById("p2-summary-box").textContent =
+          `符合項數統計：共勾選 ${checkedCount} / ${currentDisease.criteria.length} 項（審查門檻：至少 ${req} 項） — ${checkedCount >= req ? "符合申請標準" : "未達預設門檻，請確認"}`;
+      } else {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="3" style="text-align:center; padding:16px;">（此疾病尚未內建預設勾選項目，請參考下方補充說明）</td>`;
+        p2Body.appendChild(tr);
+        document.getElementById("p2-summary-box").textContent = "目前為手動補充模式。";
+      }
+      document.getElementById("p2-extra-note").textContent = document.getElementById("criteriaExtraNote").value;
+      document.getElementById("p2-vancouver-ref").textContent = currentDisease.referenceVancouver
+        ? currentDisease.referenceVancouver
+        : "（尚未設定 Vancouver 文獻引用；未來更新診斷標準時須同步更新 citation）";
+
+      // Page 3
+      document.getElementById("p3-mrn").textContent = mrn;
+      document.getElementById("p3-name").textContent = name;
+      document.getElementById("p3-icd").textContent = icd;
+      document.getElementById("p3-date").textContent = formatRocDate(issueDate);
+      document.getElementById("p3-dx").textContent = dx;
+
+      const p3Body = document.getElementById("p3-docs-body");
+      p3Body.innerHTML = "";
+      const activeDocs = docsState.filter(d => d.checked);
+      if (activeDocs.length === 0) {
+        p3Body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:16px;">（未選取任何檢附文件）</td></tr>`;
+      } else {
+        activeDocs.forEach((d, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${d.item}</td>
+            <td>${d.dept}</td>
+            <td>${d.visitDate}</td>
+            <td>${d.examDate}</td>
+            <td>${d.note}</td>
+            <td style="text-align:center;"><span class="checkbox-box"></span></td>
+          `;
+          p3Body.appendChild(tr);
+        });
+      }
+      document.getElementById("p3-records-note").textContent = document.getElementById("recordsNote").value;
+      setTimeout(applyAllAutoFit, 0);
+    }
+
+    function autoFitElement(el, maxHeightPx, maxFontPt = 10.5, minFontPt = 6.5) {
+      if (!el) return;
+      el.style.fontSize = maxFontPt + "pt";
+      el.style.lineHeight = "1.28";
+      let size = maxFontPt;
+      while (el.scrollHeight > maxHeightPx && size > minFontPt) {
+        size = Math.round((size - 0.3) * 10) / 10;
+        el.style.fontSize = size + "pt";
+        if (size <= 8.5) el.style.lineHeight = "1.18";
+      }
+    }
+
+    function autoFitCellText(id, maxWidthPx, maxHeightPx, maxFontPt = 10.5, minFontPt = 6.5) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.fontSize = maxFontPt + "pt";
+      el.style.lineHeight = "1.2";
+      let size = maxFontPt;
+      while ((el.scrollHeight > maxHeightPx || el.scrollWidth > maxWidthPx) && size > minFontPt) {
+        size = Math.round((size - 0.3) * 10) / 10;
+        el.style.fontSize = size + "pt";
+      }
+    }
+
+    function applyAllAutoFit() {
+      // Page 1 fixed-height/width text fitting
+      autoFitCellText("p1-dx", 290, 42, 10.5, 6.5);
+      autoFitCellText("p1-icd", 220, 22, 10.5, 7);
+      autoFitCellText("p1-addr", 260, 30, 10, 6.5);
+      autoFitCellText("p1-email", 210, 20, 9.5, 6.5);
+      autoFitCellText("p1-name", 130, 28, 10.5, 7);
+      autoFitCellText("p1-app-name", 130, 28, 10.5, 7);
+
+      // Page 2 fixed table area fitting (148mm ~ 559px at 96dpi)
+      const p2Wrap = document.getElementById("p2-table-wrap");
+      const p2Table = p2Wrap ? p2Wrap.querySelector("table") : null;
+      if (p2Wrap && p2Table) {
+        p2Table.style.fontSize = "10pt";
+        p2Table.style.lineHeight = "1.3";
+        let size = 10;
+        const maxH = p2Wrap.clientHeight || 559;
+        while (p2Table.scrollHeight > maxH && size > 6.2) {
+          size = Math.round((size - 0.25) * 100) / 100;
+          p2Table.style.fontSize = size + "pt";
+          p2Table.style.lineHeight = size <= 8 ? "1.12" : "1.2";
+        }
+      }
+      autoFitElement(document.getElementById("p2-dx"), 34, 10.5, 7);
+      autoFitElement(document.getElementById("p2-extra-note"), 64, 10, 6.5);
+
+      // Page 3 fixed table area fitting (158mm ~ 597px at 96dpi)
+      const p3Wrap = document.getElementById("p3-table-wrap");
+      const p3Table = p3Wrap ? p3Wrap.querySelector("table") : null;
+      if (p3Wrap && p3Table) {
+        p3Table.style.fontSize = "10pt";
+        p3Table.style.lineHeight = "1.3";
+        let size = 10;
+        const maxH = p3Wrap.clientHeight || 597;
+        while (p3Table.scrollHeight > maxH && size > 6.5) {
+          size = Math.round((size - 0.25) * 100) / 100;
+          p3Table.style.fontSize = size + "pt";
+          p3Table.style.lineHeight = size <= 8 ? "1.15" : "1.22";
+        }
+      }
+      autoFitElement(document.getElementById("p3-dx"), 34, 10.5, 7);
+      autoFitElement(document.getElementById("p3-records-note"), 52, 10, 6.5);
+    }
+
+
+    function goStep(step) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+      document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`step-${step}`).classList.add("active");
+      document.getElementById(`nav-${step}`).classList.add("active");
+
+      const printArea = document.getElementById("print-area");
+      if (step === 4) {
+        buildPrintPreview();
+        printArea.style.display = "block";
+      } else {
+        printArea.style.display = "none";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function printPDFs() {
+      buildPrintPreview();
+      applyAllAutoFit();
+      window.print();
+    }
+
+    init();
+  </script>
+</body>
+</html>
